@@ -38,6 +38,8 @@ import studio.kinson.framepick.data.*
 import studio.kinson.framepick.engine.*
 import studio.kinson.framepick.ui.*
 
+private const val PROJECT_URL = "https://github.com/kinsonstudio/shizheng"
+
 class MainActivity : ComponentActivity() {
     private val updates by viewModels<UpdateManager>()
     private fun launchInstaller() {
@@ -366,12 +368,12 @@ class MainActivity : ComponentActivity() {
                                     }
                                     Spacer(Modifier.height(16.dp))
                                     Option(G.Retry,tr(R.string.check_updates)){sheet="update"}
-                                    Option(G.External,tr(R.string.project_home)){launchSafe(Intent(Intent.ACTION_VIEW,Uri.parse(GitHubUpdates.project)))}
+                                    Option(G.External,tr(R.string.project_home)){launchSafe(Intent(Intent.ACTION_VIEW,Uri.parse(PROJECT_URL)))}
                                     Option(G.History, tr(R.string.releases)) {
-                                        launchSafe(Intent(Intent.ACTION_VIEW, Uri.parse(GitHubUpdates.releases)))
+                                        launchSafe(Intent(Intent.ACTION_VIEW, Uri.parse(ServerUpdates.page)))
                                     }
                                     Option(G.Help, tr(R.string.issues)) {
-                                        launchSafe(Intent(Intent.ACTION_VIEW, Uri.parse(GitHubUpdates.project + "/issues")))
+                                        launchSafe(Intent(Intent.ACTION_VIEW, Uri.parse(PROJECT_URL + "/issues")))
                                     }
                                     Explanation(tr(R.string.about_privacy))
                                     Explanation(tr(R.string.credits))

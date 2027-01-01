@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f9ff">
+<meta name="description" content="下载拾帧 Android 版。粘贴链接，把有权保存的视频和抖音图集存到手机相册。由 KinsonStudio 开发。">
+<title>拾帧 · Android 下载 | KinsonStudio</title>
+<link rel="canonical" href="https://kinsonstudio.xyz/shizheng/">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#111e36;--blue:#0865e4;--muted:#52647f;--line:#1f427420}
+body{margin:0;color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:#f8faff}
+.page{position:relative;isolation:isolate;overflow:hidden;min-height:100svh;display:flex;flex-direction:column;
+ background:radial-gradient(ellipse 42% 54% at 80% 36%,#d2f1ff 3%,transparent 95%),
+ radial-gradient(ellipse 45% 43% at 74% 72%,#dcdfff 0%,transparent 90%),linear-gradient(126deg,#fff 5%,#f5f9ff 58%,#eef1ff)}
+.wrap{width:min(86%,1160px);margin-inline:auto}
+a{color:inherit;text-decoration:none}
+a:hover{color:var(--blue)}
+svg{display:block;flex:none;width:1.25em;height:1.25em;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}
+button,select{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #0a78ff;outline-offset:5px}
+header,footer,nav,.brand,.action,.aux,.cta,.lang,.meta,.product,.tools{display:flex;align-items:center}
+header,footer{justify-content:space-between}
+header{height:104px}
+.brand{gap:12px;font-size:25px;line-height:1;font-weight:750;letter-spacing:-.04em}
+.brand img{width:44px;height:44px;filter:drop-shadow(0 6px 9px #183ac323)}
+nav,.aux,.tools{gap:24px;font-size:14px;font-weight:550}
+.action,.lang{gap:6px}
+.lang{position:relative}
+select{appearance:none;border:0;background:none;padding:8px 20px 8px 0}
+.lang svg:last-child{position:absolute;right:0;pointer-events:none}
+main{display:grid;grid-template-columns:46% 54%;align-items:center;flex:1;padding-block:24px 40px}
+.copy{padding-left:4%;position:relative;z-index:2}
+.product{gap:12px;font-size:13px;letter-spacing:.14em;font-weight:650;color:#2960ab}
+.product:before{content:"";width:27px;height:2px;background:#1473e6}
+h1{margin:18px 0 24px;font-size:clamp(48px,5.4vw,78px);line-height:1.17;letter-spacing:-.055em;font-weight:800}
+h1 span{display:block}
+.accent{color:#135fea;background:linear-gradient(105deg,#007bdd,#1553ed 62%,#6242e6);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.lead{margin:0 0 32px;max-width:23em;font-size:clamp(16px,1.4vw,19px);line-height:1.85;color:var(--muted);text-wrap:pretty}
+.cta{display:inline-flex;justify-content:center;gap:12px;background:linear-gradient(115deg,#0a80f3,#115cf2);color:white;border-radius:40px;font-size:18px;font-weight:650;min-height:62px;padding:16px 36px;box-shadow:0 12px 26px #0865e42b,inset 0 1px 1px #ffffff4d;transition:transform .2s,box-shadow .2s}
+.cta:hover{color:white;transform:translateY(-2px);box-shadow:0 15px 32px #0865e442}
+.meta{gap:10px;color:var(--muted);font-size:14px;margin:16px 0 30px;font-variant-numeric:tabular-nums}
+.meta i,.aux i{width:3px;height:3px;background:#96a6ba;border-radius:50%}
+.aux{gap:15px;color:#315984}
+.aux button{color:inherit;padding:0;border:0;background:none}
+.aux button:hover{color:var(--blue)}
+.art{position:relative;width:103%;max-width:625px;aspect-ratio:1;justify-self:center;display:grid;place-items:center}
+.art:before,.art:after{position:absolute;content:"";width:97%;aspect-ratio:1;border:1px solid #fff9;border-radius:50%;z-index:-1}
+.art:after{width:117%;border-color:#ffffff73}
+.print,.device{position:absolute;display:block}
+.print{width:35%;border-radius:11%;padding:1.05%;background:#ffffffeb;box-shadow:0 22px 46px #152f6124,0 2px 8px #1927530a}
+.print img,.device img{display:block;width:100%;height:auto}
+.print img{border-radius:9% / 5.5%}
+.lake{left:5.5%;top:25%;transform:rotate(-15deg)}
+.coast{right:4%;top:20%;transform:rotate(15deg)}
+.device{width:43.5%;padding:1.48%;border-radius:17% / 8.3%;background:linear-gradient(115deg,#252b34,#080e17 53%,#414752);
+ box-shadow:inset 0 0 0 2px #7e8796,0 0 0 1px #111c36,0 32px 50px -10px #0b214d50,0 8px 12px #28386c27;transform:rotate(3deg)}
+.device img{border-radius:15% / 7%}
+footer{font-size:13px;gap:15px;color:var(--muted);border-top:1px solid var(--line);padding:23px 0 28px}
+footer strong{color:var(--ink);font-weight:650}
+dialog{width:min(92%,520px);border:none;border-radius:26px;padding:30px;box-shadow:0 20px 90px #0d244d35;color:var(--ink)}
+dialog::backdrop{background:#07173670;backdrop-filter:blur(7px)}
+dialog h2{font-size:22px;margin:0}
+dialog ol{padding-left:1.4em;color:var(--muted);margin-block:22px}
+dialog li+li{margin-top:12px}
+dialog button{border:0;background:#edf4ff;border-radius:100px;color:#155dbe;padding:8px 12px}
+.tools{justify-content:space-between}
+.tools button{font-size:13px}
+code{display:block;font-size:13px;overflow-wrap:anywhere;user-select:all;color:var(--muted);margin-top:10px}
+:lang(en) h1{font-size:clamp(43px,4.6vw,66px);line-height:1.08}
+:lang(en) .lead{line-height:1.6}
+@media (max-width:1024px) and (min-width:801px){
+ .wrap{width:90%}.copy{padding-left:0}.lead{max-width:95%}.meta{font-size:13px;gap:7px}
+}
+@media(min-width:801px) and (max-height:820px){header{height:82px}main{padding-block:16px 28px}.art{max-width:max(432px,calc(100svh - 204px))}}
+@media(max-width:800px){
+ .wrap{width:min(90%,560px)}header{height:80px}.brand{gap:9px;font-size:21px}.brand img{width:36px;height:36px}
+ nav{gap:17px;font-size:13px}main{display:flex;flex-direction:column;padding:38px 0 22px;gap:32px}
+ .copy{text-align:center;padding:0}.meta,.aux,.product{justify-content:center}.product{font-size:12px}
+ .product:after{content:"";width:27px;height:2px;background:#1473e6}
+ h1{font-size:clamp(44px,11.8vw,62px);margin:14px 0 17px}
+ :lang(en) h1{font-size:clamp(30px,9.65vw,53px)}
+ .lead{font-size:16px;max-width:min(21em,91%);margin:0 auto 24px;line-height:1.7;text-wrap:balance}
+ .cta{font-size:17px;min-height:56px;padding:14px 16px;width:min(90%,295px)}
+ .meta{font-size:13px;gap:8px;margin:13px 0 17px}.aux{font-size:13px}
+ .art{width:100%;max-width:440px}.device{width:45.5%}
+ .page{background:radial-gradient(ellipse 90% 36% at 63% 66%,#ccedff 3%,transparent 95%),radial-gradient(ellipse 80% 25% at 33% 79%,#e1ddff,transparent),linear-gradient(150deg,#fff,#f2f6ff)}
+ footer{flex-direction:column;gap:5px;text-align:center;font-size:12px}
+}
+@media(max-width:390px){nav .action svg,.lang>svg:first-child{display:none}nav{gap:12px}.meta{gap:6px;font-size:12px}main{padding-top:20px}.brand:lang(en){font-size:18px}}
+@media(prefers-reduced-motion:reduce){.cta{transition:none}.cta:hover{transform:none}}
+</style>
+</head>
+<body>
+<div class="page">
+<header class="wrap">
+  <a class="brand" href="./"><img alt="" width="44" height="44" src="icon.svg"><span data-i="name">拾帧</span></a>
+  <nav>
+    <a class="action" href="https://github.com/kinsonstudio/shizheng" rel="noopener">GitHub<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+    <label class="lang">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.4" ry="10"/><path d="M2 12h20"/></svg>
+      <select id="locale" aria-label="语言 / Language"><option value="zh-Hans">简体中文</option><option value="zh-Hant">繁體中文</option><option value="en">English</option></select>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+    </label>
+  </nav>
+</header>
+<main class="wrap">
+  <section class="copy">
+    <div class="product">FRAMEPICK &nbsp; / &nbsp; ANDROID</div>
+    <h1><span data-i="first">喜欢的画面，</span><span class="accent" data-i="second">留在相册。</span></h1>
+    <p class="lead" data-i="desc">粘贴一段分享链接，保存视频和抖音图集。选画质、复制文案、裁剪画面，都在手机上完成。</p>
+    <a class="cta" href="{{FILE}}" download><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v3a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-3"/></svg><span data-i="download">下载 Android 版</span></a>
+    <div class="meta"><span>v{{VERSION}}</span><i></i><span>{{SIZE}} MiB</span><i></i><span>Android 10+</span><i></i><span>arm64-v8a</span></div>
+    <div class="aux">
+      <button class="action" id="install" aria-haspopup="dialog"><span data-i="guide">安装与校验</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button><i></i>
+      <a class="action" href="https://github.com/kinsonstudio/shizheng/releases/download/v{{VERSION}}/{{FILE}}" rel="noopener"><span data-i="mirror">GitHub 备用下载</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+    </div>
+  </section>
+  <div class="art">
+    <div class="print lake"><img src="lake.webp" alt="" width="500" height="817"></div>
+    <div class="print coast"><img src="coast.webp" alt="" width="500" height="817"></div>
+    <div class="device"><img id="screen" alt="拾帧首页预览" src="home.webp" width="760" height="1623" fetchpriority="high"></div>
+  </div>
+</main>
+<footer class="wrap">
+  <a href="https://kinsonstudio.xyz/"><span data-i="by">开发团队</span> &nbsp;<strong>KinsonStudio</strong></a>
+  <span data-i="use">仅供学习，请只保存自己创作或获授权的内容。</span>
+</footer>
+</div>
+<dialog id="details" aria-labelledby="guide-title">
+  <div class="tools"><h2 id="guide-title" data-i="guide">安装与校验</h2><form method="dialog"><button data-i="close">关闭</button></form></div>
+  <ol>
+    <li data-i="one">在 Android 手机上下载 APK，打开文件，并按系统提示确认安装。</li>
+    <li data-i="two">已安装官方 2.2.0 版的用户可直接覆盖安装，无需卸载。</li>
+    <li data-i="three">从 2.2.1 起，在「设置 → 检查更新」即可从官网获取新版。待下载和校验完成后，点「安装」。</li>
+  </ol>
+  <div class="tools"><strong>SHA-256</strong><button id="copy" aria-live="polite" data-i="copy">复制校验值</button></div>
+  <code id="digest">{{SHA256}}</code>
+</dialog>
+<script>
+const languages = {
+ 'zh-Hant': {
+   name:'拾幀',first:'喜歡的畫面，',second:'留在相簿。',desc:'貼上分享連結，儲存影片和抖音圖集。選擇畫質、複製文案、裁切畫面，都在手機上完成。',
+   download:'下載 Android 版',guide:'安裝與驗證',mirror:'GitHub 備用下載',by:'開發團隊',use:'僅供學習，請只儲存自己創作或已獲授權的內容。',
+   close:'關閉',one:'在 Android 手機下載 APK，開啟檔案並依系統提示確認安裝。',two:'已安裝官方 2.2.0 版的使用者可直接升級，無需解除安裝。',
+   three:'從 2.2.1 起，在「設定 → 檢查更新」即可從官網取得新版。下載和驗證完成後，點「安裝」。',copy:'複製雜湊值',done:'已複製',manual:'請手動複製',alt:'拾幀首頁預覽',image:'home-hant.webp',title:'拾幀 · Android 下載'
+ },
+ en: {
+   name:'FramePick',first:'Save the moment.',second:'Keep the frame.',desc:'Paste a link to save videos or Douyin photo sets to your gallery. Choose the quality, copy captions and crop videos on your phone.',
+   download:'Download for Android',guide:'Install & verify',mirror:'GitHub mirror',by:'Developed by',use:'For learning. Only save content you own or have permission to use.',
+   close:'Close',one:'Download the APK on your Android phone. Open the file and confirm installation when prompted.',two:'If you have the official 2.2.0 build, install over it without uninstalling first.',
+   three:'From 2.2.1, go to Settings → Check for updates to get new versions from this site. Tap Install after the download is verified.',copy:'Copy hash',done:'Copied',manual:'Copy manually',alt:'FramePick home screen preview',image:'home-en.webp',title:'FramePick · Android download'
+ }
+}
+const elements = Array.from(document.querySelectorAll('[data-i]'))
+languages['zh-Hans'] = Object.fromEntries(elements.map(el=>[el.dataset.i,el.textContent]))
+Object.assign(languages['zh-Hans'],{done:'已复制',manual:'请手动复制',alt:'拾帧首页预览',image:'home.webp',title:'拾帧 · Android 下载'})
+const find = id=>document.getElementById(id)
+const locale = find('locale')
+const details = find('details')
+function setLanguage(lang) {
+ const t = languages[lang]
+ locale.value = lang
+ document.documentElement.lang = lang
+ document.title = t.title + ' | KinsonStudio'
+ elements.forEach(el=>el.textContent=t[el.dataset.i])
+ find('screen').src=t.image
+ find('screen').alt=t.alt
+}
+const preferred = navigator.language
+setLanguage(/^en\b/i.test(preferred)?'en':/^zh-(Hant|TW|HK|MO)\b/i.test(preferred)?'zh-Hant':'zh-Hans')
+locale.onchange=()=>setLanguage(locale.value)
+find('install').onclick=()=>{find('copy').textContent=languages[locale.value].copy;details.showModal()}
+find('copy').onclick=async()=>{
+ const digest=find('digest')
+ try {
+   await navigator.clipboard.writeText(digest.textContent)
+   find('copy').textContent=languages[locale.value].done
+ } catch {
+   const selection=window.getSelection()
+   selection.selectAllChildren(digest)
+   find('copy').textContent=languages[locale.value].manual
+ }
+}
+</script>
+</body>
+</html>

@@ -1,79 +1,74 @@
 package studio.kinson.framepick
 
-import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Test
-import studio.kinson.framepick.engine.GitHubUpdates
-import studio.kinson.framepick.engine.GitHubUpdates.Failure
-import studio.kinson.framepick.engine.GitHubUpdates.Release
+import studio.kinson.framepick.engine.ServerUpdates
+import studio.kinson.framepick.engine.ServerUpdates.Failure
+import studio.kinson.framepick.engine.ServerUpdates.Release
 import java.util.Locale
 
 class UpdateTest {
-    private val tag = "v2.10.0"
-    private val base = "https://github.com/kinsonstudio/shizheng/releases/download/$tag/"
-    private fun asset(abi: String = "arm64-v8a"): JSONObject {
-        val name = "shizheng-$tag-$abi.apk"
-        return JSONObject().put("name", name).put("state", "uploaded")
-            .put("browser_download_url", base + name).put("size", 512L)
-            .put("digest", "sha256:" + "a".repeat(64))
-    }
+    private fun manifest(version: String = "2.10.0", code: Int = 7) = JSONObject()
+        .put("packageName", "studio.kinson.framepick")
+        .put("versionName", version).put("versionCode", code)
+        .put("apkUrl", "https://kinsonstudio.xyz/shizheng/shizheng-v$version-arm64-v8a.apk")
+        .put("size", 512L).put("sha256", "a".repeat(64)).put("notes", "Release")
 
-    private fun release(vararg assets: JSONObject) =
-        JSONObject().put("tag_name", tag).put("assets", JSONArray(assets.toList()))
-
-    private fun parse(vararg assets: JSONObject) =
-        GitHubUpdates.parse(release(*assets), "2.2.0") as Release
+    private fun parse(data: JSONObject) = ServerUpdates.parse(data, "2.2.1", 6L)
 
     @Test fun compareNumericComponents() {
-        assertTrue(parse().newer)
-        assertFalse(GitHubUpdates.release("v2.2.0", "2.2.0")!!.newer)
-        assertFalse(GitHubUpdates.release("2.1.99", "2.2.0")!!.newer)
-        assertTrue(GitHubUpdates.release("2.2.1", "2.2.0")!!.newer)
-        assertTrue(GitHubUpdates.release("V3.0.0", "2.9.9")!!.newer)
+        assertTrue((parse(manifest()) as Release).newer)
+        assertFalse((parse(manifest("2.2.1", 6)) as Release).newer)
+        assertFalse((parse(manifest("2.2.0", 5)) as Release).newer)
+        assertTrue((parse(manifest("2.2.2")) as Release).newer)
+        assertTrue((parse(manifest("3.0.0")) as Release).newer)
     }
 
-    @Test fun rejectDraftPrereleaseAndInvalidTags() {
-        for (flag in listOf("draft", "prerelease")) {
-            assertEquals(Failure.NO_RELEASE, GitHubUpdates.parse(release().put(flag, true), "2.2.0"))
-        }
-        for (name in listOf("../a", "v2.2.1-beta", "bad", "2.3", "v1234567890123.0.0")) {
-            assertNull(GitHubUpdates.release(name, "2.2.0"))
-        }
+    @Test fun rejectInvalidVersionsAndInconsistentCodes() {
+        for (name in listOf("../a", "v2.2.1-beta", "bad", "2.3", "2.02.3", "1234567890123.0.0"))
+            assertEquals(Failure.INVALID, parse(manifest(name)))
+        for (code in listOf(0, 5, 6))
+            assertEquals(Failure.INVALID, parse(manifest(code = code)))
+        assertEquals(Failure.INVALID, parse(manifest("2.2.1", 7)))
+        assertEquals(Failure.INVALID, parse(manifest("2.2.0", 7)))
     }
 
-    @Test fun preferArm64AndReadMetadata() {
-        val result = parse(asset("universal"), asset("x86_64"), asset())
-        assertEquals(base + "shizheng-$tag-arm64-v8a.apk", result.apk)
+    @Test fun onlyOfficialHttpsFileIsAccepted() {
+        assertEquals("https://kinsonstudio.xyz/shizheng/update.json", ServerUpdates.api)
+        val url = manifest().getString("apkUrl")
+        for (link in listOf(url.replace("kinsonstudio.xyz", "github.com"),
+            url.replace("kinsonstudio.xyz", "kinsonstudio.xyz.example.org"),
+            url.replace("/shizheng/", "/other/"), url.replace("2.10.0", "2.2.1"),
+            url.replace("https:", "http:"), url + "?redirect=1", url.replace("arm64-v8a", "x86")))
+            assertEquals(Failure.INVALID, parse(manifest().put("apkUrl", link)))
+    }
+
+    @Test fun rejectMissingOrMalformedMetadata() {
+        for (key in listOf("size", "apkUrl", "versionName", "versionCode", "packageName", "sha256"))
+            assertEquals(Failure.INVALID, parse(manifest().apply { remove(key) }))
+        for (size in listOf(0, -1, 512L * 1024 * 1024 + 1, 5.5, "512"))
+            assertEquals(Failure.INVALID, parse(manifest().put("size", size)))
+        for (hash in listOf("abc", "g".repeat(64), "a".repeat(65)))
+            assertEquals(Failure.INVALID, parse(manifest().put("sha256", hash)))
+        assertEquals(Failure.INVALID, parse(manifest().put("packageName", "other")))
+    }
+
+    @Test fun pendingApkMetadataIsRevalidated() {
+        val result = parse(manifest()) as Release
         assertEquals("a".repeat(64), result.digest)
         assertEquals(512L, result.bytes)
-        assertEquals("2.10.0", result.version)
-        assertTrue(parse(asset("universal")).apk!!.endsWith("-universal.apk"))
-    }
-
-    @Test fun rejectOtherSourcesAndIncompleteUploads() {
-        assertNull(parse().apk)
-        assertNull(parse(asset("x86_64")).apk)
-        assertNull(parse(asset().put("state", "starter")).apk)
-        assertNull(parse(asset().put("size", 0)).apk)
-        for (link in listOf(base.replace("github.com", "example.org"), base.replace("shizheng", "other"),
-            base.replace(tag, "v2.3.1"), base.replace("https:", "http:"))) {
-            val apk = asset()
-            assertNull(parse(apk.put("browser_download_url", link + apk.getString("name"))).apk)
-        }
-    }
-
-    @Test fun rejectMalformedDigest() {
-        val invalid = release(asset().put("digest", "sha256:abcd"))
-        assertEquals(Failure.INVALID, GitHubUpdates.parse(invalid, "2.2.0"))
+        assertEquals(result, parse(JSONObject(result.toJson().toString())))
+        assertEquals(Failure.INVALID, parse(result.toJson().put("apkUrl", "file:///tmp/1.apk")))
+        assertFalse((ServerUpdates.parse(result.toJson(), "2.10.0", 7) as Release).newer)
     }
 
     @Test fun localizedNotes() {
         val body = "## 简体中文\n更新\n## 繁體中文\n安裝\n## English\nUpdate\nSHA-256 123"
-        assertEquals("Update", GitHubUpdates.notesFor(body, "en"))
-        assertEquals("安裝", GitHubUpdates.notesFor(body, "zh-Hant"))
-        assertEquals("更新", GitHubUpdates.notesFor(body, "zh-Hans"))
-        assertEquals("Plain notes", GitHubUpdates.notesFor("Plain notes", "en"))
+        assertEquals("Update", ServerUpdates.notesFor(body, "en"))
+        assertEquals("安裝", ServerUpdates.notesFor(body, "zh-Hant"))
+        assertEquals("更新", ServerUpdates.notesFor(body, "zh-Hans"))
+        assertEquals("Plain notes", ServerUpdates.notesFor("Plain notes", "en"))
     }
 
     @Test fun systemLanguageFallback() {

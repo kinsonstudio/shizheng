@@ -4,8 +4,8 @@
 
 <h1 align="center">拾帧</h1>
 <p align="center">粘贴一段分享文案，把视频和抖音图集保存到手机。</p>
-<p align="center"><a href="https://github.com/kinsonstudio/shizheng/releases/download/v2.2.0/shizheng-v2.2.0-arm64-v8a.apk"><strong>下载 2.2.0 APK</strong></a> &nbsp; · &nbsp; <a href="https://github.com/kinsonstudio/shizheng/releases"><strong>版本记录</strong></a> &nbsp; · &nbsp; <a href="https://github.com/kinsonstudio/shizheng/issues"><strong>问题反馈</strong></a></p>
-<p align="center"><code>v2.2.0</code> &nbsp; <code>Android 10+</code> &nbsp; <code>arm64-v8a</code> &nbsp; <code>Kotlin · Jetpack Compose</code></p>
+<p align="center"><a href="https://kinsonstudio.xyz/shizheng/"><strong>官网下载页</strong></a> &nbsp; · &nbsp; <a href="https://kinsonstudio.xyz/shizheng/shizheng-v2.2.1-arm64-v8a.apk"><strong>下载 2.2.1 APK</strong></a> &nbsp; · &nbsp; <a href="https://github.com/kinsonstudio/shizheng/releases/download/v2.2.1/shizheng-v2.2.1-arm64-v8a.apk"><strong>GitHub 备用下载</strong></a> &nbsp; · &nbsp; <a href="https://github.com/kinsonstudio/shizheng/releases"><strong>版本记录</strong></a> &nbsp; · &nbsp; <a href="https://github.com/kinsonstudio/shizheng/issues"><strong>问题反馈</strong></a></p>
+<p align="center"><code>v2.2.1</code> &nbsp; <code>Android 10+</code> &nbsp; <code>arm64-v8a</code> &nbsp; <code>Kotlin · Jetpack Compose</code></p>
 
 ## 从链接到相册
 
@@ -24,15 +24,15 @@
 
 **设置 → 检查更新 → 下载更新 → 安装**
 
-拾帧从 GitHub Releases 读取最新正式版和更新说明。下载时可以看到进度条、百分比和文件大小，收起面板后可在设置中继续查看。校验通过后点 **安装**，由 Android 打开安装确认页。首次使用时，系统可能要求允许拾帧安装应用。
+从 2.2.1 起，拾帧只从 [KinsonStudio 官网](https://kinsonstudio.xyz/shizheng/) 获取更新说明和安装包。下载面板显示进度条、百分比和文件大小，收起后可在设置中继续查看。应用校验大小、SHA-256、包名、版本和签名后，点 **安装** 即可打开 Android 安装确认页。首次安装可能需要系统授权。
 
-> 从 2.1.0 升级时，先手动安装一次 2.2.0。此版本沿用旧版的本机调试签名，便于覆盖安装。自行编译的 APK 如使用其他签名，无法直接覆盖。
+> 2.2.0 的内置更新仍访问 GitHub。也可以直接从官网下载新版覆盖安装。2.1.0 及更早版本需手动安装一次。此版本沿用原调试签名，不同签名的 APK 无法直接覆盖。
 
 ## 使用范围与隐私
 
 仅供学习，请只处理自己创作或获授权的内容。平台目录表示能够识别链接，实际可用性取决于作品、网络和站点规则。登录、付费、受保护的内容和直播录制不在支持范围内。自动识别可能漏检，复杂背景填补后可能留痕。
 
-链接在本机解析，应用直接访问来源站点和媒体服务器。只有主动粘贴时才读取剪贴板。历史记录可关闭，清除记录会删除保存在记录中的图文文案，已保存的媒体文件会保留。检查更新仅请求 GitHub，不会提交作品链接。
+链接在本机解析，应用直接访问来源站点和媒体服务器。只有主动粘贴时才读取剪贴板。历史记录可关闭，清除记录会删除保存在记录中的图文文案，已保存的媒体文件会保留。检查更新仅请求 kinsonstudio.xyz，不会提交作品链接。
 
 ## 开发者资料
 

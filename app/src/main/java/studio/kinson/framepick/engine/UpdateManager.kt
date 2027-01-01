@@ -9,8 +9,7 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import org.json.JSONObject
-import studio.kinson.framepick.BuildConfig
-import studio.kinson.framepick.engine.GitHubUpdates.Release
+import studio.kinson.framepick.engine.ServerUpdates.Release
 import java.io.File
 
 /** One transfer per activity, shared across sheet dismissals and configuration changes. */
@@ -33,14 +32,14 @@ internal class UpdateManager(app: Application) : AndroidViewModel(app) {
     val state = mutable.asStateFlow()
     private var job: Job? = null
 
+    private fun readMetadata(): Release? = runCatching {
+        ServerUpdates.parse(JSONObject(metadata.readText())) as? Release
+    }.getOrNull()?.takeIf { it.newer }
+
     private suspend fun cached(): Release? {
         if (!metadata.isFile || !apk.isFile) return null
         return try {
-            val data = JSONObject(metadata.readText())
-            val release = GitHubUpdates.release(data.getString("tag"), BuildConfig.VERSION_NAME)
-                ?.takeIf { it.newer } ?: return null
-            val pending = release.copy(bytes = data.getLong("size"),
-                digest = data.optString("digest").ifBlank { null })
+            val pending = readMetadata() ?: return null
             UpdatePackage.verify(getApplication(), pending, apk)
             pending
         } catch (e: CancellationException) {
@@ -64,17 +63,17 @@ internal class UpdateManager(app: Application) : AndroidViewModel(app) {
                 mutable.value = State(Phase.READY, saved)
                 return@launch
             }
-            val response = GitHubUpdates.check()
+            val response = ServerUpdates.check()
             if (saved != null && (response !is Release ||
-                GitHubUpdates.release(response.tag, saved.version)?.newer != true)) {
+                response.versionCode <= saved.versionCode)) {
                 mutable.value = State(Phase.READY, saved)
                 return@launch
             }
             mutable.value = if (response is Release) State(Phase.AVAILABLE, response)
                 else State(Phase.FAILED, message = when (response) {
-                    GitHubUpdates.Failure.NO_RELEASE -> tr(R.string.no_release)
-                    GitHubUpdates.Failure.RATE_LIMIT -> tr(R.string.update_rate)
-                    GitHubUpdates.Failure.INVALID -> tr(R.string.update_invalid)
+                    ServerUpdates.Failure.NO_RELEASE -> tr(R.string.no_release)
+                    ServerUpdates.Failure.RATE_LIMIT -> tr(R.string.update_rate)
+                    ServerUpdates.Failure.INVALID -> tr(R.string.update_invalid)
                     else -> tr(R.string.update_network)
                 })
         }
@@ -89,7 +88,7 @@ internal class UpdateManager(app: Application) : AndroidViewModel(app) {
 
     fun download() {
         val release = state.value.release ?: return
-        if (!release.newer || release.apk == null || job?.isActive == true) return
+        if (!release.newer || job?.isActive == true) return
         mutable.value = State(Phase.DOWNLOADING, release, total = release.bytes)
         job = viewModelScope.launch {
             try {
@@ -109,8 +108,7 @@ internal class UpdateManager(app: Application) : AndroidViewModel(app) {
                         UpdatePackage.verify(getApplication(), release, partial)
                         ensureActive()
                         if (!partial.renameTo(apk)) throw UpdateError(tr(R.string.apk_save_error))
-                        metadata.writeText(JSONObject().put("tag", release.tag).put("size", apk.length())
-                            .put("digest", release.digest.orEmpty()).toString())
+                        metadata.writeText(release.toJson().toString())
                     } finally {
                         partial.delete()
                     }
@@ -131,12 +129,9 @@ internal class UpdateManager(app: Application) : AndroidViewModel(app) {
             // An interrupted previous process may have left a partial APK.
             directory.listFiles()?.filter { it.name.startsWith("framepick-") && it.name.endsWith(".apk") }
                 ?.forEach { it.delete() }
-            if (metadata.isFile) {
-                val tag = runCatching { JSONObject(metadata.readText()).getString("tag") }.getOrNull()
-                if (tag == null || GitHubUpdates.release(tag, BuildConfig.VERSION_NAME)?.newer != true) {
-                    apk.delete()
-                    metadata.delete()
-                }
+            if (metadata.isFile && readMetadata() == null) {
+                apk.delete()
+                metadata.delete()
             }
         }
     }

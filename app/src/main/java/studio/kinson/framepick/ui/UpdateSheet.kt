@@ -18,7 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import studio.kinson.framepick.BuildConfig
 import studio.kinson.framepick.data.bytes
-import studio.kinson.framepick.engine.GitHubUpdates
+import studio.kinson.framepick.engine.ServerUpdates
 import studio.kinson.framepick.engine.UpdateManager
 import studio.kinson.framepick.engine.UpdateManager.Phase
 
@@ -59,7 +59,7 @@ internal fun UpdateSheet(
                 release?.version == BuildConfig.VERSION_NAME -> tr(R.string.up_to_date)
                 else -> tr(R.string.ahead)
             }
-            else -> tr(R.string.query_github)
+            else -> tr(R.string.query_server)
         }
         Text(status, Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             color = ink, fontSize = 18.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold)
@@ -88,25 +88,21 @@ internal fun UpdateSheet(
             Phase.VERIFYING -> Explanation(tr(R.string.verify_hint))
             Phase.FAILED -> {
                 Explanation(state.message)
-                if (release?.apk != null) MainButton(tr(R.string.retry_download), G.Retry, manager::download)
+                if (release != null) MainButton(tr(R.string.retry_download), G.Retry, manager::download)
                 else MainButton(tr(R.string.check_again), G.Retry) { manager.check(true) }
             }
             Phase.AVAILABLE -> if (release != null) {
-                Explanation(GitHubUpdates.notesFor(release.notes, studio.kinson.framepick.AppLanguage.locale.toLanguageTag()).ifBlank { tr(R.string.latest_version, release.version) })
+                Explanation(ServerUpdates.notesFor(release.notes, studio.kinson.framepick.AppLanguage.locale.toLanguageTag()).ifBlank { tr(R.string.latest_version, release.version) })
                 if (release.newer) {
-                    if (release.apk == null) {
-                        Explanation(tr(R.string.no_apk))
-                    } else {
-                        val amount = if (release.bytes > 0) " · ${bytes(release.bytes)}" else ""
-                        MainButton(tr(R.string.download_update, amount), G.Down, manager::download)
-                    }
+                    val amount = " · ${bytes(release.bytes)}"
+                    MainButton(tr(R.string.download_update, amount), G.Down, manager::download)
                 }
             }
             else -> Explanation(tr(R.string.loading_release))
         }
         if (phase == Phase.AVAILABLE || phase == Phase.FAILED || phase == Phase.READY) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                TextButton(onClick = { open(release?.page ?: GitHubUpdates.releases) }) {
+                TextButton(onClick = { open(ServerUpdates.page) }) {
                     Text(tr(R.string.view_release), color = accent)
                 }
                 if (phase == Phase.READY || (phase == Phase.FAILED && release != null))

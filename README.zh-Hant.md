@@ -4,8 +4,8 @@
 
 <h1 align="center">拾幀</h1>
 <p align="center">貼上一段分享文字，將影片與抖音圖文儲存到手機。</p>
-<p align="center"><a href="https://github.com/kinsonstudio/shizheng/releases/download/v2.2.0/shizheng-v2.2.0-arm64-v8a.apk"><strong>下載 2.2.0 APK</strong></a> &nbsp; · &nbsp; <a href="https://github.com/kinsonstudio/shizheng/releases"><strong>版本紀錄</strong></a> &nbsp; · &nbsp; <a href="https://github.com/kinsonstudio/shizheng/issues"><strong>回報問題</strong></a></p>
-<p align="center"><code>v2.2.0</code> &nbsp; <code>Android 10+</code> &nbsp; <code>arm64-v8a</code> &nbsp; <code>Kotlin · Jetpack Compose</code></p>
+<p align="center"><a href="https://kinsonstudio.xyz/shizheng/"><strong>官網下載頁</strong></a> &nbsp; · &nbsp; <a href="https://kinsonstudio.xyz/shizheng/shizheng-v2.2.1-arm64-v8a.apk"><strong>下載 2.2.1 APK</strong></a> &nbsp; · &nbsp; <a href="https://github.com/kinsonstudio/shizheng/releases/download/v2.2.1/shizheng-v2.2.1-arm64-v8a.apk"><strong>GitHub 備用下載</strong></a> &nbsp; · &nbsp; <a href="https://github.com/kinsonstudio/shizheng/releases"><strong>版本記錄</strong></a> &nbsp; · &nbsp; <a href="https://github.com/kinsonstudio/shizheng/issues"><strong>問題回報</strong></a></p>
+<p align="center"><code>v2.2.1</code> &nbsp; <code>Android 10+</code> &nbsp; <code>arm64-v8a</code> &nbsp; <code>Kotlin · Jetpack Compose</code></p>
 
 ## 從連結到相簿
 
@@ -24,15 +24,15 @@
 
 **設定 → 檢查更新 → 下載更新 → 安裝**
 
-拾幀從 GitHub Releases 取得最新正式版和更新說明。下載時會顯示進度條、百分比與檔案大小。收起面板後，仍能在設定中查看進度。檔案通過驗證後，點 **安裝** 前往 Android 的安裝確認畫面。首次使用時，系統可能會要求允許拾幀安裝應用程式。
+從 2.2.1 起，拾幀只從 [KinsonStudio 官網](https://kinsonstudio.xyz/shizheng/) 取得更新說明和安裝檔。下載面板顯示進度條、百分比與檔案大小，收起後仍可在設定中查看。應用程式驗證大小、SHA-256、套件名稱、版本與簽章後，點 **安裝** 即可開啟 Android 安裝確認畫面。首次安裝可能需要系統授權。
 
-> 使用 2.1.0 時，請先手動安裝一次 2.2.0。此版本沿用先前的本機偵錯簽章，以便直接升級。自行編譯的 APK 若使用不同簽章，就無法直接覆蓋。
+> 2.2.0 的內建更新仍連線至 GitHub。也可直接從官網下載新版覆蓋安裝。2.1.0 及更早的版本需手動安裝一次。此版本沿用原偵錯簽章，不同簽章的 APK 無法直接覆蓋。
 
 ## 使用範圍與隱私
 
 僅供學習，請只處理自己的作品或已取得授權的內容。平台列表代表可辨識連結，能否儲存取決於作品、網路和網站規則。不支援需登入、付費、受保護的內容及直播錄製。自動辨識可能遺漏浮水印，複雜背景填補後可能留下痕跡。
 
-拾幀在裝置上解析連結，直接連線至來源網站與媒體伺服器。只有主動貼上時才會讀取剪貼簿。可關閉或清除歷程記錄。清除後，圖文說明也會移除，已儲存的媒體檔案會保留。檢查更新只會連線至 GitHub，不會傳送作品連結。
+拾幀在裝置上解析連結，直接連線至來源網站與媒體伺服器。只有主動貼上時才會讀取剪貼簿。可關閉或清除歷程記錄。清除後，圖文說明也會移除，已儲存的媒體檔案會保留。檢查更新只會連線至 kinsonstudio.xyz，不會傳送作品連結。
 
 ## 開發者資料
 

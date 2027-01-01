@@ -4,8 +4,8 @@
 
 <h1 align="center">FramePick</h1>
 <p align="center">Paste a shared link to save videos and Douyin photo posts on Android.</p>
-<p align="center"><a href="https://github.com/kinsonstudio/shizheng/releases/download/v2.2.0/shizheng-v2.2.0-arm64-v8a.apk"><strong>Download 2.2.0 APK</strong></a> &nbsp; · &nbsp; <a href="https://github.com/kinsonstudio/shizheng/releases"><strong>Release history</strong></a> &nbsp; · &nbsp; <a href="https://github.com/kinsonstudio/shizheng/issues"><strong>Report an issue</strong></a></p>
-<p align="center"><code>v2.2.0</code> &nbsp; <code>Android 10+</code> &nbsp; <code>arm64-v8a</code> &nbsp; <code>Kotlin · Jetpack Compose</code></p>
+<p align="center"><a href="https://kinsonstudio.xyz/shizheng/"><strong>Official site</strong></a> &nbsp; · &nbsp; <a href="https://kinsonstudio.xyz/shizheng/shizheng-v2.2.1-arm64-v8a.apk"><strong>Download 2.2.1 APK</strong></a> &nbsp; · &nbsp; <a href="https://github.com/kinsonstudio/shizheng/releases/download/v2.2.1/shizheng-v2.2.1-arm64-v8a.apk"><strong>GitHub mirror</strong></a> &nbsp; · &nbsp; <a href="https://github.com/kinsonstudio/shizheng/releases"><strong>Releases</strong></a> &nbsp; · &nbsp; <a href="https://github.com/kinsonstudio/shizheng/issues"><strong>Report an issue</strong></a></p>
+<p align="center"><code>v2.2.1</code> &nbsp; <code>Android 10+</code> &nbsp; <code>arm64-v8a</code> &nbsp; <code>Kotlin · Jetpack Compose</code></p>
 
 ## From a link to your gallery
 
@@ -24,15 +24,15 @@
 
 **Settings → Check for updates → Download update → Install**
 
-FramePick reads the latest stable release and its notes from GitHub Releases. The download panel shows a progress bar, percentage and file size. Close it to keep tracking progress in Settings. Once the APK is verified, tap **Install** and confirm in Android. On first use, Android may ask you to allow installations from FramePick.
+Starting with 2.2.1, FramePick checks for updates and downloads APKs only from the [KinsonStudio website](https://kinsonstudio.xyz/shizheng/). The download panel shows progress, percentage and file size. Close it to keep tracking progress in Settings. FramePick verifies the file size, SHA-256, package name, version and signature. Tap **Install** to confirm in Android. The first installation may require permission.
 
-> Coming from 2.1.0? Install 2.2.0 manually once. This release uses the same local debug certificate as the previous build to support an in-place upgrade. Builds signed with other keys cannot update this installation.
+> The updater in 2.2.0 still uses GitHub. You can also install the official APK directly over 2.2.0. Versions up to 2.1.0 require one manual installation. This build uses the previous debug certificate. Builds signed with other keys cannot update this installation.
 
 ## Scope and privacy
 
 For learning and personal use with content you own or have permission to process. The directory lists recognized links. Availability depends on the post, network and site rules. Sign-in, paid content, protected media and live recording are unsupported. Automatic detection can miss marks, and filling a complex background may leave artifacts.
 
-FramePick parses links locally and connects directly to media sites and their servers. Clipboard access happens when you tap Paste. You can disable or clear history. Clearing it removes saved captions while keeping your media files. Update checks contact GitHub without sending post URLs.
+FramePick parses links locally and connects directly to media sites and their servers. Clipboard access happens when you tap Paste. You can disable or clear history. Clearing it removes saved captions while keeping your media files. Update checks contact only kinsonstudio.xyz without sending post URLs.
 
 ## Build and contribute
 

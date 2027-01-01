@@ -31,8 +31,18 @@ python3 tools/prepare_runtime.py --abis arm64-v8a armeabi-v7a x86_64
 
 ## 发布应用内更新
 
-1. 保持包名不变，提高 `versionCode` 并同步三段式 `versionName`。运行 `./gradlew :app:testDebugUnitTest :app:assembleRelease`，使用与旧版相同的签名证书签署 APK。签名密钥不进入版本库。
-2. 创建 GitHub Release 草稿。以 2.2.0 为例，标签为 `v2.2.0`，附件为 `shizheng-v2.2.0-arm64-v8a.apk`。如果同时发布通用版本，第二个附件命名为 `shizheng-v2.2.0-universal.apk`。
-3. 说明按 `## 简体中文`、`## 繁體中文`、`## English` 分段。对比本地 SHA-256 和 GitHub 附件摘要后，将草稿发布为最新正式版。
-4. 在低版本测试设备中选择「设置 → 检查更新」，验证下载进度、取消和重试、安装授权、系统确认，以及更新后再次检查的结果。自行编译的版本若签名不同，不能直接安装本仓库的更新。
-5. 若要维护独立发行版，请将 `engine/GitHubUpdates.kt` 中的仓库和安装包命名规则指向自己的发布渠道，并维护自己的签名。
+从 2.2.1 起，应用仅访问 [官网更新清单](https://kinsonstudio.xyz/shizheng/update.json) 和同目录版本化的 APK。GitHub Releases 保留同步副本，供旧版和手动下载使用。
+
+1. 同时递增 `app/build.gradle` 里的 `versionName` 和 `versionCode`。在 `web/release-notes.md` 中按简体中文、繁體中文、English 三段填写更新记录。
+2. 执行单元测试并构建 Release。用与上一版本相同的证书签名，妥善保管私钥。2.2.1 沿用历史调试证书以便覆盖安装。
+3. 用 Python 3.11 及以上版本运行以下命令。输出目录需要为空。脚本通过 Android SDK 核对包名、版本、架构和签名，再生成下载页、静态资源、安装包和 `update.json`。
+
+```sh
+./gradlew :app:testDebugUnitTest :app:assembleRelease
+python3.11 tools/prepare_release.py path/to/signed.apk \
+  --build-tools "$ANDROID_HOME/build-tools/36.0.0" --out build/shizheng
+```
+
+4. 将输出文件放到官网 `/shizheng/`，先上传 APK 与静态资源，再原子替换页面和清单。保留旧版 APK 供已开始的下载使用。核对公开 HTTPS 地址直接返回 200，按清单的 `size` 和 `sha256` 复核下载结果。应用会拒绝重定向和其他来源。
+5. 推送源码，以同一提交创建 GitHub Release 草稿。标签如 `v2.2.1`，上传同一份 `shizheng-v2.2.1-arm64-v8a.apk`。核对附件摘要后发布为最新正式版。
+6. 用低版本测试设备检查下载进度、取消和重试、系统安装确认及安装后再次检查更新。独立分发时应替换 `engine/ServerUpdates.kt` 和发布脚本中的官网地址、自己的证书指纹及网页链接。

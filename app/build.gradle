@@ -16,8 +16,8 @@ android {
         ndk { abiFilters.addAll(file('src/main/jniLibs').listFiles().findAll {
             it.isDirectory() && new File(it, 'libffprobe.so').isFile() && new File(it,'libpython.so').isFile()
         }.collect { it.name }) }
-        versionCode 5
-        versionName '2.2.0'
+        versionCode 6
+        versionName '2.2.1'
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
     }
 
