@@ -138,7 +138,8 @@ enum class G(val d:String, val solid:Boolean=false) {
     }
 }
 @Composable fun Logo(size:Int=34) {
-    Box(Modifier.size(size.dp).clip(RoundedCornerShape((size*.31).dp)).background(gradient),contentAlignment=Alignment.Center) {
-        Image(painterResource(R.drawable.logo_fg),null,Modifier.size(size.dp).scale(1.5f))
+    Box(Modifier.size(size.dp).clip(RoundedCornerShape((size * .24).dp)), contentAlignment = Alignment.Center) {
+        Image(painterResource(R.drawable.logo_bg), null, Modifier.fillMaxSize())
+        Image(painterResource(R.drawable.logo_fg), null, Modifier.fillMaxSize().scale(1.44f))
     }
 }

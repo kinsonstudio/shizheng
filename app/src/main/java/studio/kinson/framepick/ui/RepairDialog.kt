@@ -1,5 +1,7 @@
 package studio.kinson.framepick.ui
 
+import studio.kinson.framepick.tr
+import studio.kinson.framepick.R
 import android.media.MediaMetadataRetriever
 import android.net.Uri
 import androidx.compose.foundation.*
@@ -72,14 +74,14 @@ private fun boxFrom(p: Offset, q: Offset): Rect {
     Dialog(onDismissRequest=close, properties=DialogProperties(usePlatformDefaultWidth=false,decorFitsSystemWindows=false)){
         Column(Modifier.fillMaxSize().background(paper).systemBarsPadding().padding(horizontal=16.dp,vertical=8.dp)) {
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
-                GlyphButton(G.Close,"关闭",ink,soft,close)
-                Text("视频去水印",fontSize=19.sp,color=ink,fontWeight=bold,modifier=Modifier.padding(start=12.dp).weight(1f))
+                GlyphButton(G.Close,tr(R.string.close),ink,soft,close)
+                Text(tr(R.string.remove_mark),fontSize=19.sp,color=ink,fontWeight=bold,modifier=Modifier.padding(start=12.dp).weight(1f))
                 TextButton({if(boxes.isNotEmpty()) boxes.removeAt(boxes.lastIndex);message=""}, enabled=boxes.isNotEmpty()){
-                    Text("撤销")
+                    Text(tr(R.string.undo))
                 }
             }
             Spacer(Modifier.height(8.dp))
-            Filters(listOf("自动识别","框选填补","裁边保留"),mode){mode=it;boxes.clear();temp=null;message=""}
+            Filters(listOf(tr(R.string.auto_detect),tr(R.string.fill_area),tr(R.string.crop_area)),mode){mode=it;boxes.clear();temp=null;message=""}
             Spacer(Modifier.height(12.dp))
             BoxWithConstraints(Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(18.dp)).background(Color(0xFF101321)),
                 contentAlignment=Alignment.Center) {
@@ -100,12 +102,12 @@ private fun boxFrom(p: Offset, q: Offset): Rect {
                                 val area=temp
                                 if(area!=null) {
                                     when {
-                                        mode==0 -> message="如需手动画框，请先选择框选填补"
-                                        mode==2 && (area.width<.2f || area.height<.2f) -> message="保留的画面太小，请重新选择"
+                                        mode==0 -> message=tr(R.string.select_fill)
+                                        mode==2 && (area.width<.2f || area.height<.2f) -> message=tr(R.string.crop_small)
                                         mode==2 -> {boxes.clear();boxes.add(area)}
-                                        boxes.size>=4 -> message="最多框选四处，请先撤销一处"
-                                        area.width<.012f || area.height<.012f -> message="范围太小，请重新框选"
-                                        area.width*area.height>.38f -> message="范围太大，请只圈住水印"
+                                        boxes.size>=4 -> message=tr(R.string.max_boxes)
+                                        area.width<.012f || area.height<.012f -> message=tr(R.string.box_small)
+                                        area.width*area.height>.38f -> message=tr(R.string.box_large)
                                         else -> boxes.add(area)
                                     }
                                 }
@@ -117,7 +119,7 @@ private fun boxFrom(p: Offset, q: Offset): Rect {
                             if(mode!=0) temp=boxFrom(normalized(p),normalized(q))
                         }
                     }) {
-                        Image(bmp,"原视频预览，在水印附近拖动框选",Modifier.fillMaxSize(),contentScale=ContentScale.FillBounds)
+                        Image(bmp,tr(R.string.preview),Modifier.fillMaxSize(),contentScale=ContentScale.FillBounds)
                         Canvas(Modifier.fillMaxSize()){
                             (boxes.toList()+listOfNotNull(temp)).forEach { b->
                                 val at=Offset(b.left*size.width,b.top*size.height)
@@ -136,7 +138,7 @@ private fun boxFrom(p: Offset, q: Offset): Rect {
                             }
                         }
                     }
-                } else if (failed) Text("无法预览，请确认原视频仍在手机里。",color=Color.White,modifier=Modifier.padding(20.dp))
+                } else if (failed) Text(tr(R.string.preview_failed),color=Color.White,modifier=Modifier.padding(20.dp))
                 if(loading) CircularProgressIndicator(Modifier.size(32.dp),color=Color.White,strokeWidth=3.dp)
             }
             Row(verticalAlignment=Alignment.CenterVertically) {
@@ -145,20 +147,20 @@ private fun boxFrom(p: Offset, q: Offset): Rect {
                 Text(durationLabel(length),color=dim,fontSize=12.sp)
             }
             Text(message.ifBlank { when(mode) {
-                0 -> "检测抖音、快手和 TikTok 水印"
-                2 -> "框出要保留的画面，暗色部分将裁掉"
-                else -> "框住水印及周围少量背景  ·  已选 ${boxes.size}/4"
+                0 -> tr(R.string.detect_hint)
+                2 -> tr(R.string.crop_hint)
+                else -> tr(R.string.fill_hint, boxes.size)
             }},
                 color=if(message.isBlank()) ink else danger,fontSize=15.sp,fontWeight=bold)
             Text(when(mode){
-                0 -> "在手机上抽帧识别多个位置，填补检出的角标。原片会保留。"
-                2 -> "裁边会改变视频尺寸，适合去掉边缘水印。原片会保留。"
-                else -> "选区对整段视频生效。最多选四处，复杂背景可能留痕。"
+                0 -> tr(R.string.detect_detail)
+                2 -> tr(R.string.crop_detail)
+                else -> tr(R.string.fill_detail)
             },color=dim,
                 fontSize=12.sp,lineHeight=18.sp,modifier=Modifier.padding(top=5.dp,bottom=12.dp))
-            MainButton(listOf("自动去水印并另存","填补选区并另存","裁边并另存")[mode],G.Repair){
+            MainButton(listOf(tr(R.string.detect_save),tr(R.string.fill_save),tr(R.string.crop_save))[mode],G.Repair){
                 if(mode==0) apply("[]","auto")
-                else if(boxes.isEmpty()) message=if(mode==2) "请先框出要保留的画面" else "请先在画面上拖动框选水印"
+                else if(boxes.isEmpty()) message=if(mode==2) tr(R.string.choose_crop) else tr(R.string.choose_fill)
                 else {
                     val data=JSONArray()
                     boxes.forEach { r ->

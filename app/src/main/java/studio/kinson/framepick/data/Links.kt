@@ -1,20 +1,27 @@
 package studio.kinson.framepick.data
 
+import studio.kinson.framepick.tr
+import studio.kinson.framepick.R
 import java.net.IDN
 import java.net.URI
 import java.util.Locale
 
-enum class Route(val label: String) { SITE("站点解析"), PAGE("公开页面"), FILE("视频直链") }
+enum class Route(private val labelId: Int) {
+    SITE(R.string.site), PAGE(R.string.page), FILE(R.string.direct);
+    val label get() = tr(labelId)
+}
 
 data class Platform(
     val key: String,
-    val title: String,
+    private val nameId: Int,
     val hosts: List<String>,
     val international: Boolean = false,
     val route: Route = Route.SITE,
     val alias: String = "",
-    val note: String = "",
+    private val noteId: Int = 0,
 ) {
+    val title get() = tr(nameId)
+    val note get() = if (noteId == 0) "" else tr(noteId)
     val home: String get() = "https://${hosts.first()}/"
     fun handles(host: String) = hosts.any { host == it || host.endsWith(".$it") }
     fun matches(search: String) = search.isBlank() ||
@@ -22,76 +29,76 @@ data class Platform(
 }
 
 object Platforms {
-    private fun cn(key: String, name: String, domains: String, alias: String = "", note: String = "", route: Route = Route.SITE) =
+    private fun cn(key: String, name: Int, domains: String, alias: String = "", note: Int = 0, route: Route = Route.SITE) =
         Platform(key, name, domains.split(' '), false, route, alias, note)
-    private fun world(key: String, name: String, domains: String, alias: String = "", note: String = "", route: Route = Route.SITE) =
+    private fun world(key: String, name: Int, domains: String, alias: String = "", note: Int = 0, route: Route = Route.SITE) =
         Platform(key, name, domains.split(' '), true, route, alias, note)
     val china = listOf(
-        cn("bilibili", "哔哩哔哩", "bilibili.com b23.tv bilibili.cn bilivideo.com", "B站 B 站 BV", "支持 BV、av 视频页与 b23.tv 短链。分 P 视频请打开对应分集后复制链接。"),
-        cn("douyin", "抖音", "douyin.com iesdouyin.com amemv.com", "DY", "粘贴公开单条视频或图文链接。图集按原顺序保存，文案可在下载记录中复制。"),
-        cn("kuaishou", "快手", "kuaishou.com gifshow.com kuaishou.cn kspkg.com", "KS 快手极速版", "尝试读取分享页公开提供的播放地址。只在客户端内播放的作品无法保存。", Route.PAGE),
-        cn("weibo", "微博", "weibo.com weibo.cn t.cn weibo.tv", "新浪微博 sina"),
-        cn("ixigua", "西瓜视频", "ixigua.com xigua.com", "西瓜"),
-        cn("toutiao", "今日头条", "toutiao.com toutiaoimg.com", "头条"),
-        cn("acfun", "AcFun", "acfun.cn acfun.tv", "A站 A 站"),
-        cn("zhihu", "知乎", "zhihu.com", "知视频", "支持知乎的 zvideo 视频网址。"),
-        cn("tencent", "腾讯视频", "v.qq.com m.v.qq.com film.qq.com", "v.qq"),
-        cn("youku", "优酷", "youku.com", "优酷视频"),
-        cn("iqiyi", "爱奇艺", "iqiyi.com iq.com qiyi.com", "奇艺"),
-        cn("mgtv", "芒果 TV", "mgtv.com hunantv.com", "芒果TV"),
-        cn("wechat", "微信视频号", "channels.weixin.qq.com weixin.qq.com weixinbridge.com", "微信 公众号 WeChat", "仅尝试带公开网页地址的视频。不支持视频号口令、二维码或仅能在微信内打开的内容。", Route.PAGE),
-        cn("haokan", "好看视频", "haokan.baidu.com haokan.com", "百度好看", route = Route.PAGE),
-        cn("sohu", "搜狐视频", "tv.sohu.com v.sohu.com sohu.com", "搜狐"),
-        cn("cctv", "央视网", "tv.cctv.com cctv.com cctv.cn cntv.cn cntv.com", "央视 CCTV"),
-        cn("yangshipin", "央视频", "yangshipin.cn", "央视", route = Route.PAGE),
-        cn("pear", "梨视频", "pearvideo.com", "Pear Video"),
-        cn("douyu", "斗鱼", "v.douyu.com douyu.com", "斗鱼视频", "请使用已发布的点播视频或剪辑，暂不录制直播。"),
-        cn("huya", "虎牙", "v.huya.com huya.com", "虎牙视频", "支持公开点播页，暂不录制直播。"),
-        cn("meipai", "美拍", "meipai.com"),
-        cn("56", "56 视频", "56.com", "我乐网"),
-        cn("sina", "新浪视频", "video.sina.com.cn video.sina.cn", "Sina"),
-        cn("kankan", "看看新闻", "kankanews.com"),
-        cn("pipix", "皮皮虾", "pipix.com pipixia.com", route = Route.PAGE),
-        cn("weishi", "微视", "weishi.qq.com weishi.com", "腾讯微视", route = Route.PAGE),
-        cn("netease", "网易视频", "v.163.com 163.com 126.net", "网易新闻", route = Route.PAGE),
+        cn("bilibili", R.string.platform_bilibili, "bilibili.com b23.tv bilibili.cn bilivideo.com", "B站 B 站 BV", R.string.platform_bilibili_hint),
+        cn("douyin", R.string.platform_douyin, "douyin.com iesdouyin.com amemv.com", "DY", R.string.platform_douyin_hint),
+        cn("kuaishou", R.string.platform_kuaishou, "kuaishou.com gifshow.com kuaishou.cn kspkg.com", "KS 快手极速版", R.string.platform_kuaishou_hint, Route.PAGE),
+        cn("weibo", R.string.platform_weibo, "weibo.com weibo.cn t.cn weibo.tv", "新浪微博 sina"),
+        cn("ixigua", R.string.platform_ixigua, "ixigua.com xigua.com", "西瓜"),
+        cn("toutiao", R.string.platform_toutiao, "toutiao.com toutiaoimg.com", "头条"),
+        cn("acfun", R.string.platform_acfun, "acfun.cn acfun.tv", "A站 A 站"),
+        cn("zhihu", R.string.platform_zhihu, "zhihu.com", "知视频", R.string.platform_zhihu_hint),
+        cn("tencent", R.string.platform_tencent, "v.qq.com m.v.qq.com film.qq.com", "v.qq"),
+        cn("youku", R.string.platform_youku, "youku.com", "优酷视频"),
+        cn("iqiyi", R.string.platform_iqiyi, "iqiyi.com iq.com qiyi.com", "奇艺"),
+        cn("mgtv", R.string.platform_mgtv, "mgtv.com hunantv.com", "芒果TV"),
+        cn("wechat", R.string.platform_wechat, "channels.weixin.qq.com weixin.qq.com weixinbridge.com", "微信 公众号 WeChat", R.string.platform_wechat_hint, Route.PAGE),
+        cn("haokan", R.string.platform_haokan, "haokan.baidu.com haokan.com", "百度好看", route = Route.PAGE),
+        cn("sohu", R.string.platform_sohu, "tv.sohu.com v.sohu.com sohu.com", "搜狐"),
+        cn("cctv", R.string.platform_cctv, "tv.cctv.com cctv.com cctv.cn cntv.cn cntv.com", "央视 CCTV"),
+        cn("yangshipin", R.string.platform_yangshipin, "yangshipin.cn", "央视", route = Route.PAGE),
+        cn("pear", R.string.platform_pear, "pearvideo.com", "Pear Video"),
+        cn("douyu", R.string.platform_douyu, "v.douyu.com douyu.com", "斗鱼视频", R.string.platform_douyu_hint),
+        cn("huya", R.string.platform_huya, "v.huya.com huya.com", "虎牙视频", R.string.platform_huya_hint),
+        cn("meipai", R.string.platform_meipai, "meipai.com"),
+        cn("56", R.string.platform_56, "56.com", "我乐网"),
+        cn("sina", R.string.platform_sina, "video.sina.com.cn video.sina.cn", "Sina"),
+        cn("kankan", R.string.platform_kankan, "kankanews.com"),
+        cn("pipix", R.string.platform_pipix, "pipix.com pipixia.com", route = Route.PAGE),
+        cn("weishi", R.string.platform_weishi, "weishi.qq.com weishi.com", "腾讯微视", route = Route.PAGE),
+        cn("netease", R.string.platform_netease, "v.163.com 163.com 126.net", "网易新闻", route = Route.PAGE),
     )
     val global = listOf(
-        world("youtube", "YouTube", "youtube.com youtu.be youtube-nocookie.com", "油管 Shorts YT", "支持单条视频、Shorts 和 youtu.be 短链接。部分地区或视频会要求登录验证。"),
-        world("tiktok", "TikTok", "tiktok.com tiktokv.com", "国际版抖音 抖音海外版", "支持公开作品与 vm.tiktok.com、vt.tiktok.com 分享链接。"),
-        world("instagram", "Instagram", "instagram.com instagr.am", "IG Ins Reels", "支持含视频的公开帖子和 Reels。若平台要求登录，任务会停止。"),
-        world("x", "X", "x.com twitter.com t.co", "Twitter 推特"),
-        world("facebook", "Facebook", "facebook.com fb.watch fb.com facebook.watch", "FB 脸书"),
-        world("vimeo", "Vimeo", "vimeo.com"),
-        world("reddit", "Reddit", "reddit.com redd.it redditmedia.com"),
-        world("pinterest", "Pinterest", "pinterest.com pin.it", "Pin"),
-        world("twitch", "Twitch", "twitch.tv twitch.com", "Clips", "支持已发布的剪辑和回放。"),
-        world("dailymotion", "Dailymotion", "dailymotion.com dai.ly"),
-        world("snapchat", "Snapchat", "snapchat.com", "Spotlight"),
-        world("threads", "Threads", "threads.com threads.net", route = Route.PAGE),
-        world("bluesky", "Bluesky", "bsky.app"),
-        world("vk", "VK 视频", "vk.com vkvideo.ru vk.ru", "VK Video"),
-        world("rutube", "RUTUBE", "rutube.ru"),
-        world("niconico", "ニコニコ", "nicovideo.jp nico.ms", "Niconico N站"),
-        world("naver", "NAVER TV", "tv.naver.com naver.com naver.me", "Naver"),
-        world("biliintl", "BiliBili TV", "bilibili.tv biliintl.com", "哔哩哔哩国际版"),
-        world("wetv", "WeTV", "wetv.vip iflix.com"),
-        world("tumblr", "Tumblr", "tumblr.com"),
-        world("telegram", "Telegram", "t.me telegram.me", "电报", "仅支持带公开网页播放器的帖子。"),
-        world("likee", "Likee", "likee.video likee.com"),
-        world("kwai", "Kwai", "kwai.com kw.ai kwai-video.com", "海外快手", route = Route.PAGE),
-        world("flickr", "Flickr", "flickr.com flic.kr"),
-        world("ted", "TED", "ted.com", "TED Talks"),
-        world("loom", "Loom", "loom.com"),
-        world("rumble", "Rumble", "rumble.com"),
-        world("odysee", "Odysee", "odysee.com lbry.tv"),
-        world("streamable", "Streamable", "streamable.com"),
-        world("linkedin", "LinkedIn", "linkedin.com lnkd.in", "领英"),
-        world("archive", "Internet Archive", "archive.org", "互联网档案馆"),
+        world("youtube", R.string.platform_youtube, "youtube.com youtu.be youtube-nocookie.com", "油管 Shorts YT", R.string.platform_youtube_hint),
+        world("tiktok", R.string.platform_tiktok, "tiktok.com tiktokv.com", "国际版抖音 抖音海外版", R.string.platform_tiktok_hint),
+        world("instagram", R.string.platform_instagram, "instagram.com instagr.am", "IG Ins Reels", R.string.platform_instagram_hint),
+        world("x", R.string.platform_x, "x.com twitter.com t.co", "Twitter 推特"),
+        world("facebook", R.string.platform_facebook, "facebook.com fb.watch fb.com facebook.watch", "FB 脸书"),
+        world("vimeo", R.string.platform_vimeo, "vimeo.com"),
+        world("reddit", R.string.platform_reddit, "reddit.com redd.it redditmedia.com"),
+        world("pinterest", R.string.platform_pinterest, "pinterest.com pin.it", "Pin"),
+        world("twitch", R.string.platform_twitch, "twitch.tv twitch.com", "Clips", R.string.platform_twitch_hint),
+        world("dailymotion", R.string.platform_dailymotion, "dailymotion.com dai.ly"),
+        world("snapchat", R.string.platform_snapchat, "snapchat.com", "Spotlight"),
+        world("threads", R.string.platform_threads, "threads.com threads.net", route = Route.PAGE),
+        world("bluesky", R.string.platform_bluesky, "bsky.app"),
+        world("vk", R.string.platform_vk, "vk.com vkvideo.ru vk.ru", "VK Video"),
+        world("rutube", R.string.platform_rutube, "rutube.ru"),
+        world("niconico", R.string.platform_niconico, "nicovideo.jp nico.ms", "Niconico N站"),
+        world("naver", R.string.platform_naver, "tv.naver.com naver.com naver.me", "Naver"),
+        world("biliintl", R.string.platform_biliintl, "bilibili.tv biliintl.com", "哔哩哔哩国际版"),
+        world("wetv", R.string.platform_wetv, "wetv.vip iflix.com"),
+        world("tumblr", R.string.platform_tumblr, "tumblr.com"),
+        world("telegram", R.string.platform_telegram, "t.me telegram.me", "电报", R.string.platform_telegram_hint),
+        world("likee", R.string.platform_likee, "likee.video likee.com"),
+        world("kwai", R.string.platform_kwai, "kwai.com kw.ai kwai-video.com", "海外快手", route = Route.PAGE),
+        world("flickr", R.string.platform_flickr, "flickr.com flic.kr"),
+        world("ted", R.string.platform_ted, "ted.com", "TED Talks"),
+        world("loom", R.string.platform_loom, "loom.com"),
+        world("rumble", R.string.platform_rumble, "rumble.com"),
+        world("odysee", R.string.platform_odysee, "odysee.com lbry.tv"),
+        world("streamable", R.string.platform_streamable, "streamable.com"),
+        world("linkedin", R.string.platform_linkedin, "linkedin.com lnkd.in", "领英"),
+        world("archive", R.string.platform_archive, "archive.org", "互联网档案馆"),
     )
     val sites = china + global
     val favorites = china.take(4) + global[0] + global.drop(1).take(5)
-    val file = Platform("direct", "视频直链", emptyList(), route = Route.FILE)
-    val web = Platform("web", "其他网页", emptyList(), route = Route.PAGE)
+    val file = Platform("direct", R.string.direct, emptyList(), route = Route.FILE)
+    val web = Platform("web", R.string.web, emptyList(), route = Route.PAGE)
     val byKey = (sites + file + web).associateBy { it.key }
     private val directPattern = Regex("""(?i)\.(mp4|mov|webm|m4v|mkv|avi|ts|3gp|m3u8|mpd)$""")
     fun identify(host: String, path: String): Platform =

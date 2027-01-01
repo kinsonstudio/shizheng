@@ -1,5 +1,6 @@
 package studio.kinson.framepick.engine
 
+import studio.kinson.framepick.tr
 import android.app.*
 import android.content.Context
 import android.content.Intent
@@ -24,8 +25,8 @@ class DownloadService : Service() {
     override fun onCreate() {
         super.onCreate()
         Store.init(this)
-        notices.createNotificationChannel(NotificationChannel(CHANNEL, "视频下载", NotificationManager.IMPORTANCE_LOW).apply {
-            description = "显示当前下载进度和保存结果"
+        notices.createNotificationChannel(NotificationChannel(CHANNEL, tr(R.string.channel_name), NotificationManager.IMPORTANCE_LOW).apply {
+            description = tr(R.string.channel_desc)
             setShowBadge(false)
         })
     }
@@ -132,19 +133,19 @@ class DownloadService : Service() {
             .setContentIntent(open).setSmallIcon(R.drawable.ic_download)
             .setColor(0xFF4F5AFF.toInt()).setOnlyAlertOnce(true)
             .setContentTitle(when (task?.stage) {
-                Stage.SAVED -> if (task.isAlbum) "${task.photos.size} 张图片已保存" else "视频已保存至${task.folder.title}"
-                Stage.REVIEW -> "请框选水印后保存"
-                Stage.FAILED -> if (task.localEdit) "处理失败" else "下载失败 · ${task.origin}"
-                else -> task?.label ?: "拾帧"
+                Stage.SAVED -> if (task.isAlbum) tr(R.string.photos_saved, task.photos.size) else tr(R.string.video_saved, task.folder.title)
+                Stage.REVIEW -> tr(R.string.select_first)
+                Stage.FAILED -> if (task.localEdit) tr(R.string.process_failed) else tr(R.string.download_failed, task.origin)
+                else -> task?.label ?: tr(R.string.app_name)
             })
             .setContentText(when (task?.stage) {
                 Stage.SAVED -> task.label
                 Stage.REVIEW -> task.statusLine
                 Stage.FAILED -> task.failure
-                Stage.SCAN -> "正在识别画面水印 · ${task.percent}%"
-                Stage.REPAIR -> "正在处理画面 · ${task.percent}%"
+                Stage.SCAN -> tr(R.string.scan_progress, task.percent)
+                Stage.REPAIR -> tr(R.string.process_progress, task.percent)
                 Stage.TRANSFER -> "${task.percent}%  ·  ${task.statusLine}"
-                else -> task?.stage?.title ?: "准备下载"
+                else -> task?.stage?.title ?: tr(R.string.prepare_download)
             })
             .setOngoing(ongoing).setAutoCancel(!ongoing).setSilent(true)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
@@ -157,7 +158,7 @@ class DownloadService : Service() {
                             Intent(this@DownloadService, DownloadService::class.java)
                                 .setAction(CANCEL).putExtra("id", task.id),
                             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-                        addAction(R.drawable.ic_download, "取消下载", cancel)
+                        addAction(R.drawable.ic_download, tr(R.string.cancel_download), cancel)
                     }
                 }
             }.build()

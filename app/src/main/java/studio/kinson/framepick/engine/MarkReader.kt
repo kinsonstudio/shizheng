@@ -1,5 +1,7 @@
 package studio.kinson.framepick.engine
 
+import studio.kinson.framepick.tr
+import studio.kinson.framepick.R
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
@@ -179,5 +181,5 @@ internal suspend fun processPhotos(result:ResultFile, task:Task, onUpdate:(Task)
         if(processed) changed++
         image
     }
-    return result.copy(file=media.first(),photos=media,outcome=if(changed>0) "已处理 $changed 张图片的水印" else "展示图 · 未检出平台水印")
+    return result.copy(file=media.first(),photos=media,outcome=if(changed>0) tr(R.string.cleaned_photos, changed) else tr(R.string.clean_photos))
 }

@@ -1,5 +1,7 @@
 package studio.kinson.framepick.engine
 
+import studio.kinson.framepick.tr
+import studio.kinson.framepick.R
 import android.content.Context
 import android.os.SystemClock
 import android.system.Os
@@ -160,10 +162,10 @@ internal object Engine {
         if(localAuto) {
             val boxes=findMarks(File(directory,"local.media"))
             if(boxes=="[]") throw TransferError("scan_empty")
-            return@withContext execute(context,task,directory,runtime,false,boxes,onUpdate)?.copy(outcome="已自动处理水印")
+            return@withContext execute(context,task,directory,runtime,false,boxes,onUpdate)?.copy(outcome=tr(R.string.cleaned))
         }
         val result=execute(context,task,directory,runtime,inspect,task.regions,onUpdate) ?: return@withContext null
-        if(task.localEdit) return@withContext result.copy(outcome=if(task.method=="trim") "已裁边" else "已填补选区")
+        if(task.localEdit) return@withContext result.copy(outcome=if(task.method=="trim") tr(R.string.cropped) else tr(R.string.filled))
         if(result.photos.isNotEmpty()) return@withContext processPhotos(result,task,onUpdate)
         if(task.key !in setOf("douyin","tiktok","kuaishou","kwai")) return@withContext result
         val boxes=try { findMarks(result.file) } catch (e: TransferError) {
@@ -171,13 +173,13 @@ internal object Engine {
             throw e
         }
         if (boxes=="[]" && result.needsRepair) return@withContext result
-        if(boxes=="[]") return@withContext result.copy(outcome="抽帧未检出平台水印")
+        if(boxes=="[]") return@withContext result.copy(outcome=tr(R.string.clean_sample))
         if(!result.file.renameTo(File(directory,"local.media"))) throw TransferError("storage")
         val repaired=execute(context,task,directory,runtime,false,boxes,onUpdate) ?: throw TransferError("repair_failed")
         if(result.audio && !repaired.audio) throw TransferError("repair_failed")
         if (task.key == "douyin" && findMarks(repaired.file) != "[]")
             return@withContext repaired.copy(needsRepair=true)
-        repaired.copy(outcome="已自动处理水印")
+        repaired.copy(outcome=tr(R.string.cleaned))
     }
 
     private suspend fun execute(context: Context, task: Task, directory:File, runtime: File,

@@ -1,5 +1,7 @@
 package studio.kinson.framepick.ui
 
+import studio.kinson.framepick.tr
+import studio.kinson.framepick.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectableGroup
@@ -77,7 +79,7 @@ val base @Composable get() = if (Night.current) Color.Black else Color(0xFFF2F2F
     val latest = rememberUpdatedState(change)
     val fill = paper
     SurfaceLayer(modifier.height(48.dp).semantics {
-        contentDescription = "预览位置"
+        contentDescription = tr(R.string.preview_position)
         progressBarRangeInfo = ProgressBarRangeInfo(position, 0f..1f)
         setProgress { latest.value(it.coerceIn(0f, 1f)); true }
     }, Brush.horizontalGradient(listOf(fill, fill))) { layer ->
@@ -90,7 +92,7 @@ val base @Composable get() = if (Night.current) Color.Black else Color(0xFFF2F2F
     val index = rememberUpdatedState(current)
     val getIndex = remember { { index.value } }
     val latest = rememberUpdatedState(onChoose)
-    val labels = listOf("提取", "下载", "设置")
+    val labels = listOf(tr(R.string.extract), tr(R.string.downloads), tr(R.string.settings))
     val icons = listOf(G.Home, G.Down, G.Gear)
     val color = if (Night.current) Color.White else Color.Black
     val flat = rememberLayerBackdrop()
@@ -108,7 +110,7 @@ val base @Composable get() = if (Night.current) Color.Black else Color(0xFFF2F2F
             labels.forEachIndexed { i, label ->
                 LiquidBottomTab(onClick = { latest.value(i) }, modifier = Modifier.semantics {
                     selected = current == i
-                    if (i == 1 && count > 0) stateDescription = "${count} 个下载任务正在进行"
+                    if (i == 1 && count > 0) stateDescription = tr(R.string.running_count, count)
                 }) {
                     Box {
                         Glyph(icons[i], color, if (scaled) 22 else 28)

@@ -1,59 +1,47 @@
-# 拾帧 2.1.0 · 视频和抖音图文
+<p align="center"><strong>简体中文</strong> &nbsp; · &nbsp; <a href="README.zh-Hant.md">繁體中文</a> &nbsp; · &nbsp; <a href="README.en.md">English</a></p>
 
-Android Studio 工程，Kotlin + Jetpack Compose。当前调试安装包面向 Android 10 及以上的 arm64-v8a 手机。安装包与 2.0.0 使用同一调试签名，可以直接覆盖安装。
+<p align="center"><img src="docs/images/banner.svg" width="100%" alt="FramePick · KinsonStudio" /></p>
 
-## 保存视频和图文
+<h1 align="center">拾帧</h1>
+<p align="center">粘贴一段分享文案，把视频和抖音图集保存到手机。</p>
+<p align="center"><a href="https://github.com/kinsonstudio/shizheng/releases/download/v2.2.0/shizheng-v2.2.0-arm64-v8a.apk"><strong>下载 2.2.0 APK</strong></a> &nbsp; · &nbsp; <a href="https://github.com/kinsonstudio/shizheng/releases"><strong>版本记录</strong></a> &nbsp; · &nbsp; <a href="https://github.com/kinsonstudio/shizheng/issues"><strong>问题反馈</strong></a></p>
+<p align="center"><code>v2.2.0</code> &nbsp; <code>Android 10+</code> &nbsp; <code>arm64-v8a</code> &nbsp; <code>Kotlin · Jetpack Compose</code></p>
 
-1. 在平台打开单条公开作品，复制链接，或者通过系统分享菜单发送给拾帧。输入框可粘贴整段文案，也可输入 B 站 BV 号。含多条地址时只取第一条。
-2. 点「一键无水印下载」。识别到图文长链接时，按钮显示「保存图文」。抖音短链会在展开后区分视频和图文。
-3. 打开「下载」看进度、取消、重试、播放或分享。图文按发布顺序编号，点「看图」左右滑动查看原图，可复制文案、分享当前图片或分享整组。文案保留在本地任务记录里，清空记录前请先复制需要的文案。
-4. 选择系统相册时，视频保存在 `Movies/拾帧`，图文保存在 `Pictures/拾帧`。选择下载文件夹时保存在 `Download/拾帧`。清理记录不会删除已保存的视频或图片。
+## 从链接到相册
 
-首页右上角「使用帮助」中的「填入示例链接」使用 [MDN 的 CC0 花朵视频](https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4)。首次打开下载组件会在本地解包约 120 MB，处理视频需要临时文件和成品空间。无线网限制只作用于网络下载。
+1. 打开一条有权保存的公开作品，复制链接或通过系统分享菜单发送给拾帧。整段文案、B 站 BV 号都可以直接粘贴。
+2. 选择画质和保存位置，点 **一键无水印下载** 或 **保存图文**。抖音短链接会在展开后识别作品类型。
+3. 在 **下载** 里查看进度、重试、播放和分享。打开图集可以左右滑动，复制文案，或把整组图片发给朋友。
 
-## 水印处理
+| 功能 | 使用方式 |
+| --- | --- |
+| 平台目录 | 搜索 58 个平台入口，包括抖音、哔哩哔哩、快手、TikTok 和 YouTube。也可粘贴视频直链。 |
+| 本地去水印 | 在手机上识别角标，或手动画框填补、裁边。编辑结果另存为副本，保留原视频。 |
+| 保存位置 | 视频写入 `Movies/拾帧`，图集写入 `Pictures/拾帧`。也可统一存到 `Download/拾帧`。 |
+| 语言与外观 | **设置 → 语言** 可选择跟随系统、简体中文、繁體中文或 English。未支持的系统语言默认显示简体中文。支持深色模式和减少透明度。 |
 
-- 视频先筛选公开播放源，再选画质。抖音识别分享文案和短链，支持分享页播放器新增的 logo_name 样式字段。只有带水印的公开版本可用时，作品在应用内暂存，自动识别、填补并复查。无法定位时，点「下载 → 框选」手动处理。暂存视频存放在私有缓存，清除记录会一起删除，缓存失效时重新获取。抖音图集读取展示图，保留顺序，不取作者头像或带水印的下载图。缺图时整组报错，避免保存缺页图集。
-- 抖音、TikTok、快手视频会额外在设备上抽帧，用随包提供的中文文字识别模型定位边缘平台标志、账号文字，合并最多四个位置。检出后填补这些位置并重新编码，普通播放源未检出时保留播放文件。抖音图片按张识别，未检出时保留图片原格式，识别到水印的图片另存为 JPEG。使用的是静态图片，不下载图文背景音乐和实况片段。
-- 已有文件可从「本地去水印」选择，或从视频记录的「⋯ → 视频去水印」处理。自动识别、框选填补、裁边保留均另存副本。若角标移动到不同角落，可拖动进度条，分别框住多处。裁边模式框住要保留的画面，框外将被去掉。
-- 自动识别依赖抽样画面，可能漏掉纯图标、半透明小字或不断移动的水印，也可能误认画面中的平台文字。填补区域在全片生效，背景复杂时可能有痕迹。裁边会改变尺寸。视频处理后为 H.264 MP4，保留第一条音轨（如有）。已被遮挡的原始像素无法保证恢复。
-- [设计说明](docs/DESIGN.md) 与 [设备验证记录](docs/TESTS.md) 随源码提供。
+## 在应用内更新
 
-## 适用范围
+**设置 → 检查更新 → 下载更新 → 安装**
 
-- 目录有 58 个国内外平台入口，区分站点适配与通用网页识别。每个平台、每个作品、每个网络环境的可用性不同。未在目录中列入小红书。
-- B 站、抖音、快手、TikTok 可读取公开分享页的视频信息。YouTube 与其他多站点由内置的 yt-dlp 等组件处理。站点规则随时可能变化，公开页面不代表授权下载。
-- 支持普通 MP4、WebM 直链，尝试处理未加密的 HLS 点播与 DASH 分离音视频。不支持登录、验证码、付费或 DRM 限制的内容，也不支持直播录制、批量抓取个人主页。分享文案含多条链接时只处理第一条。
-- 只保存自己创作或获得许可的视频，遵守所在地区法规、平台条款及创作者授权。
-- 仅在用户主动操作后读取分享链接。应用会直接请求视频来源及其 CDN，无自建中转，不导入浏览器登录凭据。记录开启时原始 URL 可能含分享参数，保存在手机应用私有目录。可在设置中关闭记录或清除。卸载应用不会主动删除已发布到系统媒体库的内容。
+拾帧从 GitHub Releases 读取最新正式版和更新说明。下载时可以看到进度条、百分比和文件大小，收起面板后可在设置中继续查看。校验通过后点 **安装**，由 Android 打开安装确认页。首次使用时，系统可能要求允许拾帧安装应用。
 
-## 编译
+> 从 2.1.0 升级时，先手动安装一次 2.2.0。此版本沿用旧版的本机调试签名，便于覆盖安装。自行编译的 APK 如使用其他签名，无法直接覆盖。
 
-安装 Android SDK 37.0 和 JDK 17。在 Android Studio 中使用 Open 选择含 `settings.gradle` 的目录并同步，选择 app 后运行。命令行也可使用以下命令。
+## 使用范围与隐私
 
-```sh
-./gradlew :app:assembleDebug
-./gradlew :app:testDebugUnitTest
-python3 tools/verify_glass.py
-python3.11 -IBS tools/test_clean.py  # 完整画面测试需安装 ffmpeg 和 ffprobe
-```
+仅供学习，请只处理自己创作或获授权的内容。平台目录表示能够识别链接，实际可用性取决于作品、网络和站点规则。登录、付费、受保护的内容和直播录制不在支持范围内。自动识别可能漏检，复杂背景填补后可能留痕。
 
-若从压缩包解压后在 macOS 终端看到多个 SDK 路径冲突的提示，可在当前终端会话中使用以下命令。Android Studio 打开项目时也会生成对应的本机 `local.properties`，该文件没有打入源码包。
+链接在本机解析，应用直接访问来源站点和媒体服务器。只有主动粘贴时才读取剪贴板。历史记录可关闭，清除记录会删除保存在记录中的图文文案，已保存的媒体文件会保留。检查更新仅请求 GitHub，不会提交作品链接。
 
-```sh
-unset ANDROID_SDK_ROOT
-export ANDROID_HOME="$HOME/Library/Android/sdk"
-./gradlew :app:assembleDebug
-```
+## 开发者资料
 
-项目包含 Gradle Wrapper 8.13、Android Gradle Plugin 8.13.0、Kotlin 2.2.21 以及 arm64-v8a 所需的运行组件。Gradle 构建不会自动从第三方服务器下载解析脚本。发布版需自行创建自己的签名密钥。要额外支持其他 ABI，可在安装 Python 3 后执行以下命令，再编译 APK。
+用 Android Studio 打开仓库根目录，安装 JDK 17 与 Android SDK 37。使用 `./gradlew :app:testDebugUnitTest :app:assembleDebug` 运行测试并生成调试包。
 
-```sh
-python3 tools/prepare_runtime.py --abis arm64-v8a armeabi-v7a x86_64
-```
+[使用手册](docs/GUIDE.md) · [编译与发布](docs/BUILD.md) · [界面设计](docs/DESIGN.md) · [验证记录](docs/TESTS.md) · [第三方许可](docs/licenses/)
 
-- `app/src/main/java/studio/kinson/framepick/` 包含原生界面、状态、前台任务和媒体库写入。解析入口位于 `app/src/main/assets/engine/bridge.py`，公开分享页适配位于同目录的 `pages.py`，图集位于 `album.py`，视频编码位于 `repair.py`。识别与图片修复在 `engine/MarkReader.kt`。
-- 界面直接使用 [AndroidLiquidGlass](https://github.com/Kyant0/AndroidLiquidGlass/tree/e09a0cb02de6d566c9de0070fcd3329d759ea005) 的标签栏、按钮、开关、滑杆和手势源码，配合 Backdrop 2.0.0。识别组件为 [ML Kit 中文文字识别](https://developers.google.com/ml-kit/vision/text-recognition/v2/android) 16.0.1，模型随 APK 打包。
-- 版本固定在 [yt-dlp 2026.12.12](https://pypi.org/project/yt-dlp/2026.12.12/) 和 [yt-dlp-ejs 0.9.0](https://pypi.org/project/yt-dlp-ejs/0.9.0/)。[youtubedl-android](https://github.com/JunkFood02/youtubedl-android) 的 Maven Central 0.18.1 组件提供 Python、QuickJS 和 FFmpeg 运行文件。构建输入及 SHA-256 见准备脚本。上游版本及对应许可适用，见 docs/licenses。依赖包含 GPL 组件，对外分发需处理相应源码和许可义务。
-- [平台解析器清单](https://github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md) 供参考。目录用于匹配链接和查看使用方式，实际能力以具体分享页返回内容为准。
-- 素材制作记录在 [docs/ASSETS.md](docs/ASSETS.md)。
+界面使用 [AndroidLiquidGlass](https://github.com/Kyant0/AndroidLiquidGlass)。媒体处理使用 [yt-dlp](https://github.com/yt-dlp/yt-dlp)、FFmpeg、ML Kit 等组件。感谢各项目的贡献者。
+
+---
+
+<p align="center"><a href="https://github.com/kinsonstudio">KinsonStudio</a> &nbsp; · &nbsp; <a href="https://github.com/kinsonstudio/shizheng">FramePick</a></p>

@@ -1,0 +1,47 @@
+<p align="center"><a href="README.md">简体中文</a> &nbsp; · &nbsp; <a href="README.zh-Hant.md">繁體中文</a> &nbsp; · &nbsp; <strong>English</strong></p>
+
+<p align="center"><img src="docs/images/banner.svg" width="100%" alt="FramePick · KinsonStudio" /></p>
+
+<h1 align="center">FramePick</h1>
+<p align="center">Paste a shared link to save videos and Douyin photo posts on Android.</p>
+<p align="center"><a href="https://github.com/kinsonstudio/shizheng/releases/download/v2.2.0/shizheng-v2.2.0-arm64-v8a.apk"><strong>Download 2.2.0 APK</strong></a> &nbsp; · &nbsp; <a href="https://github.com/kinsonstudio/shizheng/releases"><strong>Release history</strong></a> &nbsp; · &nbsp; <a href="https://github.com/kinsonstudio/shizheng/issues"><strong>Report an issue</strong></a></p>
+<p align="center"><code>v2.2.0</code> &nbsp; <code>Android 10+</code> &nbsp; <code>arm64-v8a</code> &nbsp; <code>Kotlin · Jetpack Compose</code></p>
+
+## From a link to your gallery
+
+1. Copy the link to a public post you have permission to save, or share it directly to FramePick. A full share message or a Bilibili BV ID works, too.
+2. Choose the quality and destination. Tap **Save without watermark** or **Save photos**. FramePick expands Douyin short links to identify the post type.
+3. Open **Downloads** to track progress, retry, play or share. Swipe through a photo post in its original order, copy the caption or share the whole set.
+
+| Feature | How it works |
+| --- | --- |
+| Site directory | Search 58 entries, including Douyin, Bilibili, Kuaishou, TikTok and YouTube. You can also paste a direct video URL. |
+| Edit local video | Detect watermarks on your phone, fill selected areas or crop edges. Edits are saved as a copy alongside the original. |
+| Storage | Videos go to `Movies/拾帧` and photos to `Pictures/拾帧`. You can also save both to `Download/拾帧`. |
+| Language and appearance | Under **Settings → Language**, follow the system or choose 简体中文, 繁體中文 or English. Unsupported system languages fall back to Simplified Chinese. Dark mode and reduced transparency are available. |
+
+## In-app updates
+
+**Settings → Check for updates → Download update → Install**
+
+FramePick reads the latest stable release and its notes from GitHub Releases. The download panel shows a progress bar, percentage and file size. Close it to keep tracking progress in Settings. Once the APK is verified, tap **Install** and confirm in Android. On first use, Android may ask you to allow installations from FramePick.
+
+> Coming from 2.1.0? Install 2.2.0 manually once. This release uses the same local debug certificate as the previous build to support an in-place upgrade. Builds signed with other keys cannot update this installation.
+
+## Scope and privacy
+
+For learning and personal use with content you own or have permission to process. The directory lists recognized links. Availability depends on the post, network and site rules. Sign-in, paid content, protected media and live recording are unsupported. Automatic detection can miss marks, and filling a complex background may leave artifacts.
+
+FramePick parses links locally and connects directly to media sites and their servers. Clipboard access happens when you tap Paste. You can disable or clear history. Clearing it removes saved captions while keeping your media files. Update checks contact GitHub without sending post URLs.
+
+## Build and contribute
+
+Open the project root in Android Studio with JDK 17 and Android SDK 37. Run `./gradlew :app:testDebugUnitTest :app:assembleDebug` to test and build a debug APK.
+
+[User guide (中文)](docs/GUIDE.md) · [Build and release (中文)](docs/BUILD.md) · [Design (中文)](docs/DESIGN.md) · [Test notes (中文)](docs/TESTS.md) · [Third-party licenses](docs/licenses/)
+
+The interface uses [AndroidLiquidGlass](https://github.com/Kyant0/AndroidLiquidGlass). Media tools include [yt-dlp](https://github.com/yt-dlp/yt-dlp), FFmpeg and ML Kit. Thanks to their contributors.
+
+---
+
+<p align="center"><a href="https://github.com/kinsonstudio">KinsonStudio</a> &nbsp; · &nbsp; <a href="https://github.com/kinsonstudio/shizheng">FramePick</a></p>

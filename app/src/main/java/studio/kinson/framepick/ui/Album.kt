@@ -1,5 +1,7 @@
 package studio.kinson.framepick.ui
 
+import studio.kinson.framepick.tr
+import studio.kinson.framepick.R
 import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.compose.foundation.*
@@ -27,9 +29,9 @@ import studio.kinson.framepick.data.Task
     Dialog(onDismissRequest=close,properties=DialogProperties(usePlatformDefaultWidth=false,decorFitsSystemWindows=false)){
         Column(Modifier.fillMaxSize().background(paper).systemBarsPadding().padding(vertical=6.dp)) {
             Row(Modifier.fillMaxWidth().padding(horizontal=13.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween) {
-                GlyphButton(G.Close,"返回下载",ink,soft,close)
+                GlyphButton(G.Close,tr(R.string.back_downloads),ink,soft,close)
                 Text("${pager.currentPage+1} / ${t.photos.size}",color=ink,fontSize=17.sp,fontWeight=bold)
-                GlyphButton(G.Share,"分享当前图片",accent,tinted){send(pager.currentPage)}
+                GlyphButton(G.Share,tr(R.string.share_current),accent,tinted){send(pager.currentPage)}
             }
             HorizontalPager(state=pager,modifier=Modifier.fillMaxWidth().weight(1f).padding(vertical=10.dp).background(Color(0xFF0B0D12))) { i->
                 val uri=Uri.parse(t.photos[i])
@@ -48,8 +50,8 @@ import studio.kinson.framepick.data.Task
                 }
                 Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center){
                     val b=bmp
-                    if(b!=null) Image(b,"图片 ${i+1}",Modifier.fillMaxSize(),contentScale=ContentScale.Fit)
-                    else if(failed) Text("图片已被移动或删除",color=Color.White)
+                    if(b!=null) Image(b,tr(R.string.photo_index, i+1),Modifier.fillMaxSize(),contentScale=ContentScale.Fit)
+                    else if(failed) Text(tr(R.string.photo_deleted),color=Color.White)
                     else CircularProgressIndicator(color=Color.White)
                 }
             }
@@ -58,14 +60,14 @@ import studio.kinson.framepick.data.Task
             }
             Column(Modifier.fillMaxWidth().padding(horizontal=20.dp)){
                 Row(verticalAlignment=Alignment.CenterVertically){
-                    Text("图文文案",fontSize=17.sp,color=ink,fontWeight=bold,modifier=Modifier.weight(1f))
-                    if(t.caption.isNotBlank())TextButton(onClick=copyText){Text("复制文案",color=accent)}
+                    Text(tr(R.string.caption),fontSize=17.sp,color=ink,fontWeight=bold,modifier=Modifier.weight(1f))
+                    if(t.caption.isNotBlank())TextButton(onClick=copyText){Text(tr(R.string.copy_caption),color=accent)}
                 }
                 SelectionContainer(Modifier.heightIn(max=134.dp).verticalScroll(rememberScrollState())) {
-                    Text(t.caption.ifBlank { "作者未填写文案" },fontSize=15.sp,lineHeight=23.sp,color=ink)
+                    Text(t.caption.ifBlank { tr(R.string.no_caption) },fontSize=15.sp,lineHeight=23.sp,color=ink)
                 }
                 Spacer(Modifier.height(14.dp))
-                MainButton("分享全部 ${t.photos.size} 张图片",G.Share){ send(null) }
+                MainButton(tr(R.string.share_count, t.photos.size),G.Share){ send(null) }
             }
         }
     }

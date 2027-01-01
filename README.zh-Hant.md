@@ -1,0 +1,47 @@
+<p align="center"><a href="README.md">简体中文</a> &nbsp; · &nbsp; <strong>繁體中文</strong> &nbsp; · &nbsp; <a href="README.en.md">English</a></p>
+
+<p align="center"><img src="docs/images/banner.svg" width="100%" alt="FramePick · KinsonStudio" /></p>
+
+<h1 align="center">拾幀</h1>
+<p align="center">貼上一段分享文字，將影片與抖音圖文儲存到手機。</p>
+<p align="center"><a href="https://github.com/kinsonstudio/shizheng/releases/download/v2.2.0/shizheng-v2.2.0-arm64-v8a.apk"><strong>下載 2.2.0 APK</strong></a> &nbsp; · &nbsp; <a href="https://github.com/kinsonstudio/shizheng/releases"><strong>版本紀錄</strong></a> &nbsp; · &nbsp; <a href="https://github.com/kinsonstudio/shizheng/issues"><strong>回報問題</strong></a></p>
+<p align="center"><code>v2.2.0</code> &nbsp; <code>Android 10+</code> &nbsp; <code>arm64-v8a</code> &nbsp; <code>Kotlin · Jetpack Compose</code></p>
+
+## 從連結到相簿
+
+1. 開啟一則獲授權的公開作品，複製連結，或透過系統分享選單傳送至拾幀。也可以直接貼上整段分享文字或 B 站 BV 號。
+2. 選擇畫質和儲存位置，點 **一鍵下載無浮水印影片** 或 **儲存圖文**。拾幀會展開抖音短連結，判斷作品類型。
+3. 在 **下載** 查看進度、重試、播放或分享。開啟相簿後，可以左右滑動瀏覽、複製說明文字，或分享整組相片。
+
+| 功能 | 使用方式 |
+| --- | --- |
+| 平台列表 | 搜尋 58 個平台入口，包括抖音、嗶哩嗶哩、快手、TikTok 和 YouTube。也可貼上影片直連。 |
+| 本機去浮水印 | 在手機上辨識浮水印，或手動框選填補、裁邊。編輯結果會另存副本，保留原始影片。 |
+| 儲存位置 | 影片放在 `Movies/拾帧`，圖文相片放在 `Pictures/拾帧`。也可統一存入 `Download/拾帧`。 |
+| 語言與外觀 | **設定 → 語言** 可選擇跟隨系統、简体中文、繁體中文或 English。其他系統語言預設顯示簡體中文。支援深色模式與減少透明度。 |
+
+## 在應用程式內更新
+
+**設定 → 檢查更新 → 下載更新 → 安裝**
+
+拾幀從 GitHub Releases 取得最新正式版和更新說明。下載時會顯示進度條、百分比與檔案大小。收起面板後，仍能在設定中查看進度。檔案通過驗證後，點 **安裝** 前往 Android 的安裝確認畫面。首次使用時，系統可能會要求允許拾幀安裝應用程式。
+
+> 使用 2.1.0 時，請先手動安裝一次 2.2.0。此版本沿用先前的本機偵錯簽章，以便直接升級。自行編譯的 APK 若使用不同簽章，就無法直接覆蓋。
+
+## 使用範圍與隱私
+
+僅供學習，請只處理自己的作品或已取得授權的內容。平台列表代表可辨識連結，能否儲存取決於作品、網路和網站規則。不支援需登入、付費、受保護的內容及直播錄製。自動辨識可能遺漏浮水印，複雜背景填補後可能留下痕跡。
+
+拾幀在裝置上解析連結，直接連線至來源網站與媒體伺服器。只有主動貼上時才會讀取剪貼簿。可關閉或清除歷程記錄。清除後，圖文說明也會移除，已儲存的媒體檔案會保留。檢查更新只會連線至 GitHub，不會傳送作品連結。
+
+## 開發者資料
+
+以 Android Studio 開啟專案根目錄，安裝 JDK 17 與 Android SDK 37。執行 `./gradlew :app:testDebugUnitTest :app:assembleDebug` 測試並建立偵錯版。
+
+[使用手冊](docs/GUIDE.md) · [建置與發布](docs/BUILD.md) · [介面設計](docs/DESIGN.md) · [驗證紀錄](docs/TESTS.md) · [第三方授權](docs/licenses/)
+
+介面採用 [AndroidLiquidGlass](https://github.com/Kyant0/AndroidLiquidGlass)。媒體處理使用 [yt-dlp](https://github.com/yt-dlp/yt-dlp)、FFmpeg 和 ML Kit 等元件。感謝各專案的貢獻者。
+
+---
+
+<p align="center"><a href="https://github.com/kinsonstudio">KinsonStudio</a> &nbsp; · &nbsp; <a href="https://github.com/kinsonstudio/shizheng">FramePick</a></p>
