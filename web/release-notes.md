@@ -1,23 +1,17 @@
 ## 简体中文
 
-- 检查更新和下载 APK 都改用 KinsonStudio 官网，无需连接 GitHub。
-- 下载时可查看进度。安装前会校验文件大小、SHA-256、包名、版本和签名。
-- 「关于拾帧」新增官网下载入口。GitHub 继续同步源码和安装包。
-
-支持 Android 10 及以上的 arm64-v8a 设备。沿用 2.2.0 的调试签名，可直接覆盖安装。
+- 优化 YouTube 单条视频和 Shorts 链接识别。首选公开格式失效时检查其他格式，遇到真人验证、登录或限流会停止。
+- 「设置 → 下载日志」可按失败或 YouTube 筛选、复制和清空。日志不含链接、标题或账号。
+- 在 YouTube 官方页面登录，通过工作室保存自己的上传，再导入拾帧。浏览器登录不会授权公开链接解析。
 
 ## 繁體中文
 
-- 檢查更新和下載 APK 都改用 KinsonStudio 官網，無需連線至 GitHub。
-- 下載時可查看進度。安裝前會驗證檔案大小、SHA-256、套件名稱、版本與簽章。
-- 「關於拾幀」新增官網下載入口。GitHub 繼續同步原始碼與安裝檔。
-
-支援 Android 10 以上的 arm64-v8a 裝置。沿用 2.2.0 的偵錯簽章，可直接升級。
+- 改善 YouTube 單則影片及 Shorts 連結辨識。首選公開格式失效時檢查其他格式，遇到真人驗證、登入要求或流量限制會停止。
+- 「設定 → 下載記錄檔」支援篩選失敗或 YouTube 事件、複製及清除。記錄檔不含連結、標題或帳號。
+- 在 YouTube 官方頁面登入，透過工作室儲存自己的影片，再匯入拾幀。瀏覽器登入不會授權公開連結解析。
 
 ## English
 
-- FramePick now checks for updates and downloads APKs directly from KinsonStudio. No GitHub connection is required.
-- Track download progress in the app. FramePick checks the file size, SHA-256, package name, version and signature before installation.
-- About now links to the official download page. Source code and APKs remain available on GitHub.
-
-Requires Android 10 or later on arm64-v8a. The APK uses the same debug certificate as 2.2.0 for in-place upgrades.
+- Improved YouTube and Shorts link handling. FramePick checks alternative public formats when a stream fails and stops if sign-in, verification or rate limiting is required.
+- Filter, copy or clear local download logs in Settings. Logs exclude links, titles and account data.
+- Sign in on YouTube, save your own uploads through Studio and import them into FramePick. Browser sign-in does not authorize the public downloader.

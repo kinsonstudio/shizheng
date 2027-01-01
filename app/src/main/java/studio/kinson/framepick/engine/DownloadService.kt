@@ -68,8 +68,8 @@ class DownloadService : Service() {
         val power = getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "FramePick:Download")
         try {
             power.acquire(2L * 60 * 60 * 1000)
-            if (!original.localEdit && !online(this@DownloadService)) throw TransferError("offline")
-            if (!original.localEdit && Store.options.value.wifiOnly && !isWifi(this@DownloadService)) throw TransferError("wifi")
+            if (!original.localEdit && !original.localImport && !online(this@DownloadService)) throw TransferError("offline")
+            if (!original.localEdit && !original.localImport && Store.options.value.wifiOnly && !isWifi(this@DownloadService)) throw TransferError("wifi")
             Store.update(id) { it.copy(stage=Stage.PREPARE) }?.let { showProgress(it, true) }
             val result = Engine.run(this@DownloadService, original, dir, onUpdate = { showProgress(it) })
                 ?: throw TransferError("runtime")

@@ -10,6 +10,9 @@ import kotlinx.coroutines.*
 import org.json.JSONObject
 import studio.kinson.framepick.BuildConfig
 import studio.kinson.framepick.data.Stage
+import studio.kinson.framepick.data.Diagnostics
+import studio.kinson.framepick.data.LogEntry
+import android.media.MediaMetadataRetriever
 import studio.kinson.framepick.data.Store
 import studio.kinson.framepick.data.Task
 import java.io.File
@@ -120,6 +123,7 @@ internal object NativeRuntime {
 internal object Engine {
     suspend fun run(context: Context, task: Task, directory: File, inspect: Boolean = false,
                     onUpdate: (Task) -> Unit = {}): ResultFile? = withContext(Dispatchers.IO) {
+        if (task.localImport) return@withContext importVideo(context, task, directory, onUpdate)
         val runtime = NativeRuntime.prepare(context)
         val localAuto=task.localEdit && task.method=="auto"
         suspend fun findMarks(file: File): String {
@@ -182,6 +186,67 @@ internal object Engine {
         repaired.copy(outcome=tr(R.string.cleaned))
     }
 
+    /** A one-file Storage Access Framework grant. Never reads browser credentials or app-private storage. */
+    private suspend fun importVideo(context: Context, task: Task, directory: File, onUpdate: (Task) -> Unit): ResultFile {
+        val uri = android.net.Uri.parse(task.source)
+        if (uri.scheme != "content" || uri.authority.isNullOrEmpty() ||
+            uri.authority == context.packageName + ".updates") throw TransferError("import_invalid")
+        directory.mkdirs()
+        val file = File(directory, "selection")
+        val stream = runCatching { context.contentResolver.openInputStream(uri) }.getOrNull()
+            ?: throw TransferError("missing")
+        Store.update(task.id) { it.copy(stage=Stage.TRANSFER) }?.let(onUpdate)
+        stream.use { input ->
+            file.outputStream().buffered().use { output ->
+                val buffer = ByteArray(256 * 1024)
+                var size = 0L
+                while (true) {
+                    ensureImportActive(task)
+                    val n = input.read(buffer)
+                    if (n < 0) break
+                    if (size % (4 * 1024 * 1024) < buffer.size) {
+                        if (directory.usableSpace < size + 32L * 1024 * 1024) throw TransferError("storage")
+                        Store.update(task.id) { it.copy(size=size) }?.let(onUpdate)
+                    }
+                    output.write(buffer, 0, n)
+                    size += n
+                }
+            }
+        }
+        ensureImportActive(task)
+        Store.update(task.id) { it.copy(stage=Stage.VALIDATE, percent=97) }?.let(onUpdate)
+        val reader = MediaMetadataRetriever()
+        try {
+            reader.setDataSource(file.path)
+            fun read(key: Int) = reader.extractMetadata(key)
+            val ext = when (read(MediaMetadataRetriever.METADATA_KEY_MIMETYPE)) {
+                "video/mp4" -> "mp4"
+                "video/webm" -> "webm"
+                else -> throw TransferError("import_invalid")
+            }
+            val w = read(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)?.toIntOrNull() ?: 0
+            val h = read(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)?.toIntOrNull() ?: 0
+            val ms = read(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L
+            if (w < 1 || h < 1 || ms < 1L || read(MediaMetadataRetriever.METADATA_KEY_HAS_VIDEO) != "yes")
+                throw TransferError("import_invalid")
+            val target = File(directory, "clip.$ext")
+            if (!file.renameTo(target)) throw TransferError("save")
+            return ResultFile(target, w, h, ms, read(MediaMetadataRetriever.METADATA_KEY_HAS_AUDIO) == "yes",
+                outcome=tr(R.string.yt_imported))
+        } catch (e: TransferError) {
+            throw e
+        } catch (_: Exception) {
+            throw TransferError("import_invalid")
+        } finally {
+            reader.release()
+        }
+    }
+
+    private suspend fun ensureImportActive(task: Task) {
+        currentCoroutineContext().ensureActive()
+        if (Store.get(task.id)?.active != true) throw TransferError("interrupted")
+    }
+
     private suspend fun execute(context: Context, task: Task, directory:File, runtime: File,
                                 inspect:Boolean, regions:String, onUpdate:(Task)->Unit):ResultFile?=coroutineScope {
         val process = try { NativeRuntime.launch(context, runtime, directory) } catch (_: Exception) {
@@ -207,14 +272,14 @@ internal object Engine {
                 process.inputStream.bufferedReader().useLines { lines ->
                     lines.forEach { line ->
                         val obj = if (line.startsWith('{')) runCatching { JSONObject(line) }.getOrNull() else null
-                        if (obj == null) {
-                            if (BuildConfig.DEBUG && "http" !in line.lowercase()) {
-                                Log.w("FrameRuntime", line.take(200))
-                            }
-                            return@forEach
-                        }
+                        if (obj == null) return@forEach
                         lastEvent.set(SystemClock.elapsedRealtime())
                         when (obj.optString("kind")) {
+                            "stream_skipped" -> if (!inspect && task.key == "youtube") {
+                                Store.get(task.id)?.takeIf { it.active }?.let {
+                                    Diagnostics.record(it, skipped=obj.optInt("count").coerceIn(1,5))
+                                }
+                            }
                             "resolving" -> change { it.copy(stage=Stage.RESOLVE) }
                             "meta" -> change {
                                 it.copy(title=obj.optString("title").take(120), total=obj.optLong("total"),
@@ -255,8 +320,7 @@ internal object Engine {
                             }
                             "inspected" -> inspected = true
                             "error" -> {
-                                failure.set(obj.optString("reason", "unsupported"))
-                                if (BuildConfig.DEBUG) Log.d("FrameRuntime", "Worker status ${failure.get()} ${obj.optString("category")}")
+                                failure.set(LogEntry.safeError(obj.optString("reason", "unsupported")))
                             }
                         }
                     }

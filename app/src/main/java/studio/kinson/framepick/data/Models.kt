@@ -82,6 +82,8 @@ data class Task(
     val outputPath get() = if (isAlbum && folder == Folder.MOVIES) "Pictures/拾帧" else folder.path
     val platform get() = Platforms.byKey[key] ?: Platforms.web
     val localEdit get() = inputUri.isNotBlank() && regions.isNotBlank()
+    val localImport get() = method == "import" && key == "youtube" && source.startsWith("content:")
+    val youtubeHelp get() = stage == Stage.FAILED && key == "youtube" && !localImport && !localEdit
     val origin get() = if (localEdit) tr(R.string.local_repair) else if (key in setOf("web", "direct")) host.removePrefix("www.") else platform.title
     val label get() = title.ifBlank { if (key == "direct" || key == "web") origin else tr(R.string.video_from, origin) }
     val active get() = stage.running
@@ -150,7 +152,15 @@ fun reason(reason: String, platform: String = "") = when (reason) {
     "wifi" -> tr(R.string.err_wifi)
     "offline" -> tr(R.string.err_offline)
     "private_net" -> tr(R.string.err_private)
-    "verify" -> tr(R.string.err_verify)
+    "verify" -> tr(if (platform == "youtube") R.string.yt_legacy else R.string.err_verify)
+    "yt_login" -> tr(R.string.yt_login_required)
+    "yt_bot" -> tr(R.string.yt_bot)
+    "yt_age" -> tr(R.string.yt_age)
+    "yt_private" -> tr(R.string.yt_private)
+    "yt_unavailable" -> tr(R.string.yt_unavailable)
+    "yt_format" -> tr(R.string.yt_format)
+    "yt_runtime" -> tr(R.string.yt_runtime)
+    "import_invalid" -> tr(R.string.import_invalid)
     "restricted" -> tr(R.string.err_restricted)
     "expired" -> tr(R.string.err_expired)
     "denied" -> tr(R.string.err_denied)
@@ -200,9 +210,12 @@ object Store {
             mode = ThemeMode.entries.firstOrNull { it.name == prefs.getString("theme", "") } ?: ThemeMode.AUTO,
             wifiOnly = prefs.getBoolean("wifi", false), keepHistory = prefs.getBoolean("history", true), solidControls = prefs.getBoolean("solid",false)
         )
+        Diagnostics.init(prefs, _options.value.keepHistory)
         val json = runCatching { JSONArray(prefs.getString("items", "[]")) }.getOrElse { JSONArray() }
         _tasks.value = (0 until json.length()).mapNotNull { runCatching { Task.decode(json.getJSONObject(it)) }.getOrNull() }
-            .map { if (it.active) it.copy(stage = Stage.FAILED, error = "interrupted") else it }
+            .map { if (it.active) it.copy(stage = Stage.FAILED, error = "interrupted").also { failed ->
+                Diagnostics.record(failed, it.stage)
+            } else it }
         val keep = _tasks.value.filter { it.stage == Stage.REVIEW || it.inputUri == REVIEW_INPUT }
             .map { it.id + ".mp4" }.toSet()
         pending.listFiles()?.filter { it.name !in keep }?.forEach { it.delete() }
@@ -211,6 +224,7 @@ object Store {
 
     @Synchronized fun configure(change: (Options) -> Options) {
         val value = change(_options.value)
+        Diagnostics.history(value.keepHistory)
         _options.value = value
         prefs.edit().putString("quality", value.quality.name).putString("folder", value.folder.name)
             .putString("theme", value.mode.name).putBoolean("wifi", value.wifiOnly)
@@ -220,6 +234,7 @@ object Store {
 
     @Synchronized fun add(task: Task): Boolean {
         if (_tasks.value.any { it.source == task.source && it.active }) return false
+        Diagnostics.record(task)
         _tasks.value = listOf(task) + _tasks.value.filter { it.active || it.id != task.id }
         persist()
         return true
@@ -230,6 +245,7 @@ object Store {
         val old = list.find { it.id == id } ?: return null
         if (!old.active) return old
         val new = change(old)
+        if (new.stage != old.stage) Diagnostics.record(new, old.stage)
         _tasks.value = list.map { if (it.id == id) new else it }
         if (old.stage != new.stage || old.title != new.title) persist()
         return new

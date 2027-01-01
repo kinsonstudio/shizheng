@@ -6,6 +6,7 @@
 ./gradlew :app:assembleDebug
 ./gradlew :app:testDebugUnitTest
 python3 tools/verify_glass.py
+python3.11 -IBS tools/test_youtube.py
 python3.11 -IBS tools/test_clean.py  # 完整画面测试需安装 ffmpeg 和 ffprobe
 ```
 

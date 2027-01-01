@@ -119,6 +119,28 @@ object Links {
         while (u.endsWith(")") && u.count { it == '(' } < u.count { it == ')' }) u = u.dropLast(1)
         return u
     }
+    // Keep the video ID only. Do not retain referral, playlist, timestamp or tracking fields.
+    fun youtubeVideo(input: String): String? = runCatching {
+        val uri = URI(input)
+        if (uri.scheme?.lowercase() !in setOf("https", "http") || uri.rawUserInfo != null ||
+            uri.port !in setOf(-1, 443, 80)) return null
+        val host = uri.host?.lowercase(Locale.ROOT)?.trimEnd('.') ?: return null
+        val parts = uri.path.trim('/').split('/')
+        val id = when (host) {
+            "youtu.be", "www.youtu.be" -> parts.singleOrNull()
+            "youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com",
+            "youtube-nocookie.com", "www.youtube-nocookie.com" -> when {
+                parts == listOf("watch") -> uri.rawQuery?.split('&')?.firstOrNull { it.startsWith("v=") }
+                    ?.substringAfter('=')
+                parts.size == 2 && parts.first() in setOf("shorts", "embed", "v", "live") -> parts.last()
+                else -> null
+            }
+            else -> null
+        } ?: return null
+        if (!id.matches(Regex("[A-Za-z0-9_-]{11}"))) return null
+        "https://www.youtube.com/watch?v=$id"
+    }.getOrNull()
+
     private fun parse(candidate: String): VideoLink? = runCatching {
         val text = clean(candidate)
         if (text.length !in 9..8192 || '\\' in text) return null
@@ -128,7 +150,8 @@ object Links {
         if (host.length > 253 || '.' !in host || host.matches(unsafe) || uri.port !in -1..65535 || uri.port == 0) return null
         val platform = Platforms.identify(host, uri.path.orEmpty())
         val normalized = uri.toASCIIString().let { uri.scheme.lowercase() + it.substring(uri.scheme.length) }
-        VideoLink(normalized, host, platform)
+        val single = if (platform.key == "youtube") youtubeVideo(normalized) else null
+        VideoLink(single ?: normalized, if (single != null) "www.youtube.com" else host, platform)
     }.getOrNull()
     fun findAll(input: String): List<VideoLink> {
         val s = input.take(32768).replace(Regex("[\u200B-\u200F\uFEFF]"), "").trim()

@@ -4,8 +4,8 @@
 
 <h1 align="center">FramePick</h1>
 <p align="center">Paste a shared link to save videos and Douyin photo posts on Android.</p>
-<p align="center"><a href="https://kinsonstudio.xyz/shizheng/"><strong>Official site</strong></a> &nbsp; · &nbsp; <a href="https://kinsonstudio.xyz/shizheng/shizheng-v2.2.1-arm64-v8a.apk"><strong>Download 2.2.1 APK</strong></a> &nbsp; · &nbsp; <a href="https://github.com/kinsonstudio/shizheng/releases/download/v2.2.1/shizheng-v2.2.1-arm64-v8a.apk"><strong>GitHub mirror</strong></a> &nbsp; · &nbsp; <a href="https://github.com/kinsonstudio/shizheng/releases"><strong>Releases</strong></a> &nbsp; · &nbsp; <a href="https://github.com/kinsonstudio/shizheng/issues"><strong>Report an issue</strong></a></p>
-<p align="center"><code>v2.2.1</code> &nbsp; <code>Android 10+</code> &nbsp; <code>arm64-v8a</code> &nbsp; <code>Kotlin · Jetpack Compose</code></p>
+<p align="center"><a href="https://kinsonstudio.xyz/shizheng/"><strong>Official site</strong></a> &nbsp; · &nbsp; <a href="https://kinsonstudio.xyz/shizheng/shizheng-v2.2.2-arm64-v8a.apk"><strong>Download 2.2.2 APK</strong></a> &nbsp; · &nbsp; <a href="https://github.com/kinsonstudio/shizheng/releases/download/v2.2.2/shizheng-v2.2.2-arm64-v8a.apk"><strong>GitHub mirror</strong></a> &nbsp; · &nbsp; <a href="https://github.com/kinsonstudio/shizheng/releases"><strong>Releases</strong></a> &nbsp; · &nbsp; <a href="https://github.com/kinsonstudio/shizheng/issues"><strong>Report an issue</strong></a></p>
+<p align="center"><code>v2.2.2</code> &nbsp; <code>Android 10+</code> &nbsp; <code>arm64-v8a</code> &nbsp; <code>Kotlin · Jetpack Compose</code></p>
 
 ## From a link to your gallery
 
@@ -19,6 +19,13 @@
 | Edit local video | Detect watermarks on your phone, fill selected areas or crop edges. Edits are saved as a copy alongside the original. |
 | Storage | Videos go to `Movies/拾帧` and photos to `Pictures/拾帧`. You can also save both to `Download/拾帧`. |
 | Language and appearance | Under **Settings → Language**, follow the system or choose 简体中文, 繁體中文 or English. Unsupported system languages fall back to Simplified Chinese. Dark mode and reduced transparency are available. |
+
+## YouTube and diagnostic logs
+
+- Standard video, Shorts and youtu.be links are reduced to a single video ID. If the preferred public stream fails, FramePick checks alternatives. Sign-in, verification, age and rate limits stop the attempt.
+- Open **Settings → YouTube sign-in and saving** or choose **Options** on a failed task. Sign in on YouTube to view the original. Follow [YouTube’s instructions](https://support.google.com/youtube/answer/56100?hl=en) to download your own uploads, then select **Import a downloaded video** for MP4 or WebM.
+- The browser or YouTube handles credentials. FramePick does not read passwords, cookies or login tokens. Public retries do not inherit browser authorization and may still fail.
+- **Settings → Download logs** lets you filter failures or YouTube events, copy the visible results and clear the log. The latest 120 events exclude titles, URLs, paths, account data and raw server messages. Turning off history clears previous logs and keeps new events only in memory.
 
 ## In-app updates
 

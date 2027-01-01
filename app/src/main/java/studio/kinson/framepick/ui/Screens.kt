@@ -217,10 +217,10 @@ import studio.kinson.framepick.data.*
                                 if(t.statusLine!=t.stage.title) Text(t.statusLine,color=dim,fontSize=13.sp,lineHeight=18.sp,modifier=Modifier.padding(top=4.dp,end=8.dp))
                             }
                             if(t.stage!=Stage.PUBLISH){
-                                val label=if(done) (if(t.isAlbum) tr(R.string.view) else tr(R.string.play)) else if(t.active)tr(R.string.cancel) else if(t.inputUri == Store.REVIEW_INPUT) tr(R.string.select_area) else if(t.error=="missing" && t.localEdit) tr(R.string.reselect) else tr(R.string.retry)
+                                val label=if(done) (if(t.isAlbum) tr(R.string.view) else tr(R.string.play)) else if(t.active)tr(R.string.cancel) else if(t.inputUri == Store.REVIEW_INPUT) tr(R.string.select_area) else if(t.localImport) tr(R.string.reselect) else if(t.youtubeHelp) tr(R.string.yt_help_action) else if(t.error=="missing" && t.localEdit) tr(R.string.reselect) else tr(R.string.retry)
                                 Text(label, color=if(t.active) dim else accent,fontWeight=bold,fontSize=14.sp,
                                     modifier=Modifier.clip(CircleShape).background(if(t.active)soft else tinted)
-                                        .clickable { when {done->play(t);t.active->cancel(t);else->retry(t)} }.padding(horizontal=15.dp,vertical=9.dp))
+                                        .clickable { when {done->play(t);t.active->cancel(t);t.youtubeHelp->detail(t);else->retry(t)} }.padding(horizontal=15.dp,vertical=9.dp))
                             }
                         }
                     }
@@ -274,6 +274,10 @@ import studio.kinson.framepick.data.*
         Section(tr(R.string.support))
         Panel(radius=20){
             Option(G.Grid,tr(R.string.catalog),tr(R.string.site_count, Platforms.sites.size)){open("all")}
+            Rule(58.dp)
+            Option(G.Video,tr(R.string.yt_tools)){open("youtube")}
+            Rule(58.dp)
+            Option(G.Clipboard,tr(R.string.logs_title)){open("logs")}
             Rule(58.dp)
             Option(G.Help,tr(R.string.help)){open("help")}
             Rule(58.dp)

@@ -89,6 +89,17 @@ class MainActivity : ComponentActivity() {
     private fun launchSafe(i:Intent) {
         runCatching { startActivity(i) }.onFailure { toast(tr(R.string.no_viewer)) }
     }
+    /** Ask the user's browser to host the page in a Custom Tab. The browser owns the login. */
+    private fun youtubePage(url: String) {
+        if (url !in setOf(YOUTUBE_SIGN_IN, STUDIO, STUDIO_HELP) && Links.youtubeVideo(url) != url) return
+        val tab = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+            addCategory(Intent.CATEGORY_BROWSABLE)
+            putExtras(Bundle().apply { putBinder("android.support.customtabs.extra.SESSION", null) })
+            putExtra("android.support.customtabs.extra.TITLE_VISIBILITY", 1)
+        }
+        launchSafe(tab)
+    }
+
     private fun media(t:Task, send:Boolean) {
         val uri = Uri.parse(t.uri)
         if (runCatching { contentResolver.openFileDescriptor(uri,"r")?.use { it.statSize } }.getOrNull() == null) {
@@ -204,6 +215,21 @@ class MainActivity : ComponentActivity() {
             } else toast(tr(R.string.duplicate))
             tab=1; focusList++
         }
+        val importVideo = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            if (uri?.scheme == "content" && !uri.authority.isNullOrBlank() && uri.authority != "$packageName.updates") {
+                submit(Task(id=java.util.UUID.randomUUID().toString(), source=uri.toString(),
+                    key="youtube", host="youtube.com", quality=settings.quality, folder=settings.folder,
+                    title=tr(R.string.yt_my_upload), method="import",cleanPolicy=false))
+            }
+        }
+        fun pickDownload() {
+            importVideo.launch(arrayOf("video/mp4", "video/webm"))
+        }
+        fun retryPublic(t: Task) {
+            val link = Links.first(t.source)
+            if (link?.platform?.key != "youtube") { toast(tr(R.string.link_invalid)); return }
+            submit(Task(t.id, link.url, link.platform.key, link.host, t.quality, t.folder))
+        }
         fun review(t: Task) {
             if (Store.pendingFile(t.id).isFile) {
                 chosen = t.copy(stage = Stage.REVIEW)
@@ -251,7 +277,8 @@ class MainActivity : ComponentActivity() {
                                 0 -> Home(draft, matches, warning, settings, {draft=it.take(32768);warning=""}, ::paste, ::go, {focus.clearFocus();chooseVideo.launch(arrayOf("video/*"))},
                                     {focus.clearFocus();sheet=it},{selected=it;sheet="platform"})
                                 1 -> Library(tasks,focusList,{tab=0},{sheet="clear"},
-                                    {chosen=it;sheet="task"},{Store.cancel(it.id)},{if(it.inputUri == Store.REVIEW_INPUT) review(it)
+                                    {chosen=it;sheet="task"},{Store.cancel(it.id)},{if(it.localImport) pickDownload()
+                                    else if(it.inputUri == Store.REVIEW_INPUT) review(it)
                                     else if(it.localEdit && it.error in setOf("missing","scan_empty","scan_failed")) {
                                         if(it.error=="missing") chooseVideo.launch(arrayOf("video/*"))
                                         else { chosen=it.copy(uri=it.inputUri,duration=0);sheet="repair" }
@@ -288,6 +315,17 @@ class MainActivity : ComponentActivity() {
                             sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true), contentColor=ink) {
                             val task = tasks.find { it.id==chosen?.id } ?: chosen
                             when(sheet) {
+                                "logs", "taskLogs" -> DiagnosticsSheet(
+                                    if (sheet == "taskLogs") chosen?.id else null, settings.keepHistory
+                                ) { report ->
+                                    getSystemService(android.content.ClipboardManager::class.java)
+                                        .setPrimaryClip(ClipData.newPlainText(tr(R.string.logs_title),report))
+                                    toast(tr(R.string.logs_copied))
+                                }
+                                "youtube", "youtubeTask" -> YouTubeSheet(
+                                    task?.takeIf { sheet == "youtubeTask" && it.youtubeHelp },
+                                    ::youtubePage, ::pickDownload, ::retryPublic
+                                ) { sheet="taskLogs" }
                                 "all" -> Directory {selected=it; sheet="platform"}
                                 "platform" -> selected?.let { platform ->
                                     SheetBody(platform.title) {
@@ -298,6 +336,7 @@ class MainActivity : ComponentActivity() {
                                         }
                                         Explanation(platform.note.ifBlank { if(platform.route==Route.PAGE) tr(R.string.web_help) else tr(R.string.site_help) })
                                         MainButton(tr(R.string.paste_link),G.Clipboard,::paste)
+                                        if (platform.key == "youtube") Option(G.Shield,tr(R.string.yt_tools)){sheet="youtube"}
                                         TextButton(onClick={sheet="";launchSafe(Intent(Intent.ACTION_VIEW, Uri.parse(platform.home)))},Modifier.align(Alignment.CenterHorizontally)) { Text(tr(R.string.open_site, platform.title),color=accent) }
                                     }
                                 }
@@ -345,6 +384,12 @@ class MainActivity : ComponentActivity() {
                                             Option(G.Repair,tr(R.string.remove_mark),tr(R.string.repair_modes)){chosen=t;sheet="repair"}
                                             Option(G.Share,tr(R.string.share_video)){sheet="";media(t,true)}
                                         }
+                                        if(t.youtubeHelp) {
+                                            MainButton(tr(R.string.yt_tools),G.Shield){sheet="youtubeTask"}
+                                            Option(G.Retry,tr(R.string.yt_public_retry)){retryPublic(t)}
+                                        }
+                                        if(t.stage == Stage.FAILED)
+                                            Option(G.Clipboard,tr(R.string.logs_task)){sheet="taskLogs"}
                                         if(!t.source.startsWith("content:")) {
                                             Option(G.Link,tr(R.string.reuse_link)){fill(t.source)}
                                         Option(G.Clipboard,tr(R.string.copy_link)){getSystemService(android.content.ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(tr(R.string.video_link),t.source));sheet=""}

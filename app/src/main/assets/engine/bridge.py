@@ -93,7 +93,10 @@ def guard_hosts():
 
 
 def classify(msg):
-    msg = str(msg).lower()
+    msg = re.sub(r'https?://\S+', ' ', str(msg).lower())
+    msg = re.sub(r'\[youtube(?:[:+]\w+)?\]\s*[\w-]{11}:', ' ', msg)
+    # A generic help suffix is not evidence of a login requirement.
+    msg = re.split(r'\buse --cookies(?:-from-browser)?\b', msg, 1)[0]
     if 'private_network' in msg or 'nonlocal_media' in msg:
         return 'private_net'
     if any(key in msg for key in TLS_ERROR):
@@ -104,8 +107,8 @@ def classify(msg):
         return 'restricted'
     if any(key in msg for key in ('geo-restricted', 'geo restricted', 'your region', 'your country', 'not available in your location')):
         return 'geo'
-    if any(key in msg for key in ('private video', 'private account', 'private post', 'age-restricted', 'sign in', 'login', 'cookie',
-                                  'log in', 'not a bot', 'verification', 'captcha', 'unauthorized', '412', '401', '验证', '登录')):
+    if any(key in msg for key in ('private video', 'private account', 'private post', 'age-restricted', 'sign in', 'login', 'cookies required',
+                                  'log in', 'not a bot', 'verification', 'captcha', 'unauthorized', 'http error 412', 'http error 401', '验证', '登录')):
         return 'verify'
     if any(key in msg for key in ('too many requests', 'http error 429', 'rate-limit')):
         return 'rate'
@@ -115,7 +118,7 @@ def classify(msg):
                                   'name or service', 'resolve host', 'no address associated', 'connection reset',
                                   'could not resolve', 'remote end closed', 'failed to establish a new connection', 'temporary failure')):
         return 'network'
-    if any(key in msg for key in ('404', '410 gone', 'removed', 'not found', 'no longer available', 'deleted')):
+    if any(key in msg for key in ('http error 404', '404 not found', '410 gone', 'removed', 'not found', 'no longer available', 'deleted')):
         return 'expired'
     if 'live event' in msg or 'is live' in msg or 'livestream' in msg:
         return 'live'
@@ -126,6 +129,37 @@ def classify(msg):
     if 'unavailable' in msg or 'format' in msg or 'no video' in msg or 'unable to extract' in msg:
         return 'no_video'
     return 'unsupported'
+
+
+def youtube_failure(message, warning=''):
+    """Return only a fixed reason code. Never publish the raw downloader output."""
+    msg = re.sub(r'https?://\S+', ' ', str(message).casefold())
+    msg = re.sub(r'\[youtube(?:[:+]\w+)?\]\s*[\w-]{11}:', ' ', msg)
+    msg = re.split(r'\buse --cookies(?:-from-browser)?\b', msg, 1)[0]
+    if any(i in msg for i in ('too many requests', 'http error 429', 'rate limit', 'rate-limit')):
+        return 'rate'
+    if any(i in msg for i in ('not a bot', 'confirm you’re human', 'confirm you are human', 'captcha',
+                              'unusual traffic', '不是机器人', '並非機器人')):
+        return 'yt_bot'
+    if any(i in msg for i in ('private video', 'video is private', '私享视频', '私人影片')):
+        return 'yt_private'
+    if any(i in msg for i in ('age-restricted', 'confirm your age', 'age verification', 'verify your age')):
+        return 'yt_age'
+    code = classify(msg)
+    if code == 'verify' or 'login_required' in msg:
+        return 'yt_login'
+    if code not in ('no_video', 'unsupported'):
+        return code
+    if any(i in msg for i in ('video unavailable', 'video is unavailable', 'account has been terminated')):
+        return 'yt_unavailable'
+    detail = msg + ' ' + str(warning).lower()
+    if any(i in detail for i in ('javascript runtime', 'challenge solving failed', 'nsig extraction',
+                                  'signature extraction failed', 'failed to load challenge solver')):
+        return 'yt_runtime'
+    if any(i in detail for i in ('requested format', 'only images', 'no video formats', 'no formats',
+                                  'missing a url', 'missing formats', 'po token')):
+        return 'yt_format'
+    return code
 
 
 def check_hls(text):
@@ -181,7 +215,12 @@ class Log:
         self.last_error = self.last_warning = ''
     def debug(self, msg): pass
     def info(self, msg): pass
-    def warning(self, msg): self.last_warning = str(msg)[-1500:]
+    def warning(self, msg):
+        self.last_warning = str(msg)[-1500:]
+        specific = youtube_failure(msg)
+        if specific in ('yt_runtime', 'yt_format', 'network', 'rate', 'denied'):
+            self.diagnostic = specific
+    diagnostic = ''
     def error(self, msg): self.last_error = str(msg)[-1500:]
 
 
@@ -267,10 +306,44 @@ def make_downloader(site=''):
                     raise Stop('watermark')
             return response
 
+        tested_streams = 0
+        skipped_streams = 0
+        stream_error = ''
+
+        def _check_formats(self, formats, warning=True):
+            # Only test public, direct HTTPS streams, never live/paid/encrypted media.
+            if site != 'youtube' or PROBE_ONLY:
+                yield from super()._check_formats(formats, warning)
+                return
+            for fmt in formats:
+                if fmt.get('__working') is not None:
+                    if fmt.get('__working'):
+                        yield fmt
+                    continue
+                if self.tested_streams >= 5:
+                    raise Stop(self.stream_error or 'yt_format')
+                self.tested_streams += 1
+                log = self.params['logger']
+                log.last_error = ''
+                working = next(super()._check_formats([fmt], warning), None)
+                if working is not None:
+                    yield working
+                    continue
+                cause = youtube_failure(log.last_error)
+                if cause in ('yt_login', 'yt_age', 'yt_private', 'yt_bot', 'rate', 'restricted',
+                             'tls', 'private_net', 'storage', 'geo', 'network'):
+                    raise Stop(cause)
+                self.stream_error = 'denied' if cause == 'denied' else 'yt_format'
+                self.skipped_streams += 1
+                emit('stream_skipped', count=self.skipped_streams)
+
         def process_video_result(self, info_dict, download=True):
             # Filter before quality selection, including the generic fallback and split A/V.
             origin = str(info_dict.get('extractor_key') or info_dict.get('extractor') or '').lower()
             service = 'tiktok' if 'tiktok' in origin else 'douyin' if 'douyin' in origin else site
+            if site == 'youtube' and (info_dict.get('is_live') or info_dict.get('live_status') in
+                                      ('is_live', 'is_upcoming', 'post_live')):
+                raise Stop('live')
             formats = info_dict.get('formats')
             if formats:
                 good, bad = [], []
@@ -291,6 +364,15 @@ def make_downloader(site=''):
                     # Check only the selected video. On refusal, try another public, clean candidate.
                     for item in good:
                         if item.get('vcodec') != 'none':
+                            item['__needs_testing'] = True
+                if site == 'youtube' and not PROBE_ONLY:
+                    usable = [f for f in good if not (f.get('has_drm') or f.get('hls_aes'))]
+                    if good and not usable:
+                        raise Stop('restricted')
+                    good = usable
+                    for item in good:
+                        if (item.get('protocol') == 'https' and str(item.get('url')).startswith('https://')
+                                and item.get('ext') in ('mp4', 'webm', 'm4a') and not item.get('fragments')):
                             item['__needs_testing'] = True
                 info_dict['formats'] = good
             elif rejected(info_dict, service):
@@ -422,7 +504,11 @@ def run(job):
     logger = Log()
     PublicDL = make_downloader(site)
     quality = int(job.get('quality') or 0)
-    with PublicDL(media_options(quality, logger)) as ydl:
+    opts = media_options(quality, logger)
+    if site == 'youtube':
+        # Limit retry cost on a mobile connection. yt-dlp handles transient transport errors.
+        opts.update(socket_timeout=12, retries=1, concurrent_fragment_downloads=2)
+    with PublicDL(opts) as ydl:
         public = None
         resolved = url
         direct = urlsplit(url).path.lower().rpartition('.')[2] in MEDIA_TYPES
@@ -466,6 +552,11 @@ def run(job):
             except Stop:
                 raise
             except Exception as exc:
+                if site == 'youtube':
+                    code = youtube_failure(str(exc), logger.last_warning)
+                    if code in ('no_video', 'unsupported', 'yt_format'):
+                        code = ydl.stream_error or logger.diagnostic or code
+                    raise Stop(code) from exc
                 code = classify(str(exc) + ' ' + logger.last_error)
                 if code in ('no_video', 'unsupported'):
                     specific = classify(logger.last_warning)
