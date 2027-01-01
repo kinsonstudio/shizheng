@@ -1,0 +1,15 @@
+{
+  "repo": "https://github.com/Kyant0/AndroidLiquidGlass",
+  "revision": "e09a0cb02de6d566c9de0070fcd3329d759ea005",
+  "blobs": {
+    "app/src/main/java/com/kyant/backdrop/catalog/components/LiquidBottomTab.kt": "254ccf3f7fb6baca87c50641d6eeabb56c9f01da",
+    "app/src/main/java/com/kyant/backdrop/catalog/components/LiquidBottomTabs.kt": "21067726b258c7fb1a3b29463c38f1df1c3439ee",
+    "app/src/main/java/com/kyant/backdrop/catalog/components/LiquidButton.kt": "47b84099fc293ed1114a52eb9d4b70d142eb2166",
+    "app/src/main/java/com/kyant/backdrop/catalog/components/LiquidToggle.kt": "dcc6531ad27d601f9a1d0ed2cfd3748d30acc6fb",
+    "app/src/main/java/com/kyant/backdrop/catalog/components/LiquidSlider.kt": "95e7f9d284bbcfa9bb8c96e73fd30392ce981b80",
+    "app/src/main/java/com/kyant/backdrop/catalog/utils/DampedDragAnimation.kt": "2d7e4455a0eed3166057b157d0b75a8931c8705f",
+    "app/src/main/java/com/kyant/backdrop/catalog/utils/DragGestureInspector.kt": "d3ae410d6cdf164949e841838d2584ad48c47cae",
+    "app/src/main/java/com/kyant/backdrop/catalog/utils/InteractiveHighlight.kt": "33b91e1a1086b115e9cbfd84eb5ad2caeb0da532",
+    "app/src/main/java/com/kyant/backdrop/catalog/utils/ProgressConverter.kt": "f48523321ee85f0dd9cfbe5ca7d996054fdf6cf6"
+  }
+}
