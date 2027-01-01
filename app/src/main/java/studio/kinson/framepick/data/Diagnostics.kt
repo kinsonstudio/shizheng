@@ -20,6 +20,8 @@ internal data class LogEntry(
     val failure get() = stage == Stage.FAILED
     val platform get() = if (site == "local") tr(R.string.device_video) else Platforms.byKey[site]?.title ?: tr(R.string.web)
     val description get() = when {
+        stage == Stage.ALTERNATE && skipped == 0 -> tr(R.string.log_switch)
+        stage == Stage.RESOLVE && site == "youtube" -> "yt-dlp · " + stage.title
         skipped > 0 -> tr(R.string.log_fallback, skipped)
         failure -> listOfNotNull(before?.title, reason(error, site)).joinToString(" · ")
         else -> stage.title
@@ -33,18 +35,18 @@ internal data class LogEntry(
             "excluded","network","wifi","offline","private_net","verify","restricted","expired","denied","geo",
             "rate","photo","live","playlist","storage","merge","tls","runtime","save","interrupted","timeout",
             "missing","no_video","yt_bot","yt_login","yt_private","yt_age","yt_unavailable","yt_format","yt_runtime",
-            "unsupported","import_invalid")
+            "unsupported","import_invalid","yt_secondary")
         fun safeError(code: String) = code.takeIf { it in errors } ?: "unsupported"
         fun tag(id: String) = id.take(8).lowercase(Locale.ROOT).takeIf { it.matches(Regex("[0-9a-f]{8}")) }.orEmpty()
         private fun key(value: String) = value.takeIf { it == "local" || it in Platforms.byKey } ?: "web"
         fun from(task: Task, previous: Stage? = null, skipped: Int = 0) = LogEntry(
             System.currentTimeMillis(), tag(task.id), if (task.localEdit || task.localImport) "local" else key(task.key),
-            task.stage, previous, if (task.stage == Stage.FAILED) safeError(task.error) else "", skipped.coerceIn(0,5))
+            task.stage, previous, if (task.stage == Stage.FAILED || task.stage == Stage.ALTERNATE) safeError(task.error) else "", skipped.coerceIn(0,5))
         fun read(o: JSONObject): LogEntry {
             val stage = Stage.valueOf(o.getString("stage"))
             return LogEntry(o.getLong("time"), tag(o.optString("task")), key(o.optString("site")), stage,
                 Stage.entries.firstOrNull { it.name == o.optString("before") },
-                if (stage == Stage.FAILED) safeError(o.optString("error")) else "", o.optInt("skipped").coerceIn(0,5))
+                if (stage == Stage.FAILED || stage == Stage.ALTERNATE) safeError(o.optString("error")) else "", o.optInt("skipped").coerceIn(0,5))
         }
     }
 }
@@ -90,7 +92,7 @@ internal object Diagnostics {
         entries.forEach {
             append(it.label).append("  #").append(it.task).append("  ").append(it.site)
             append("  ").append(it.stage.name)
-            if (it.failure) append("  ").append(it.error)
+            if (it.error.isNotEmpty()) append("  ").append(it.error)
             append("  ").appendLine(it.description)
         }
     }.trimEnd()

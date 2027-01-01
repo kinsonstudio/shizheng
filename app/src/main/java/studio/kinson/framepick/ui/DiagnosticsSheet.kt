@@ -35,7 +35,10 @@ internal fun YouTubeSheet(task: Task?, open: (String) -> Unit, selectFile: () ->
                 modifier=Modifier.padding(start=12.dp))
         }
         Spacer(Modifier.height(14.dp))
-        MainButton(tr(R.string.yt_signin), G.External) { open(YOUTUBE_SIGN_IN) }
+        if (task == null) {
+            Option(G.Clipboard,tr(R.string.logs_title),onClick=logs)
+        }
+        Option(G.External,tr(R.string.yt_signin)) { open(YOUTUBE_SIGN_IN) }
         if (video != null) Option(G.Play, tr(R.string.yt_original)) { open(video) }
         Section(tr(R.string.yt_my_uploads))
         Explanation(tr(R.string.yt_export_help))
@@ -91,7 +94,7 @@ internal fun DiagnosticsSheet(taskId: String?, persistent: Boolean, copy: (Strin
                             }
                             Text(item.description,color=if (item.failure) danger else ink,fontSize=14.sp,lineHeight=21.sp,
                                 modifier=Modifier.padding(top=6.dp,start=27.dp))
-                            Text("#"+item.task+(if(item.failure) " · "+item.error else ""),fontFamily=FontFamily.Monospace,
+                            Text("#"+item.task+(if(item.error.isNotEmpty()) " · "+item.error else ""),fontFamily=FontFamily.Monospace,
                                 color=dim,fontSize=12.sp,modifier=Modifier.padding(start=27.dp,top=4.dp))
                         }
                         HorizontalDivider(color=dim.copy(alpha=.13f))

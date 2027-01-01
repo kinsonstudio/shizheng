@@ -50,7 +50,7 @@
     <string name="cancel_download">Cancel download</string>
     <string name="about">About FramePick</string>
     <string name="about_privacy">Public links are processed on your device. YouTube or your browser handles sign-in. FramePick has no access to credentials. With history enabled, tasks and diagnostic logs stay on the device. Logs exclude titles and links.</string>
-    <string name="credits">Built with AndroidLiquidGlass, ML Kit, yt-dlp 2026.12.12, yt-dlp-ejs, Python, QuickJS and FFmpeg. Icons by Simple Icons. Trademarks belong to their respective owners.</string>
+    <string name="credits">Built with AndroidLiquidGlass, ML Kit, NewPipeExtractor 0.27.3 (GPLv3+), yt-dlp 2026.12.12, yt-dlp-ejs, Python, QuickJS and FFmpeg. Icons by Simple Icons. Trademarks belong to their respective owners.</string>
     <string name="check_updates">Check for updates</string>
     <string name="project_home">Project on GitHub</string>
     <string name="help_title">How to save a post</string>
@@ -312,7 +312,7 @@
     <string name="platform_weishi">Weishi</string>
     <string name="platform_netease">NetEase Video</string>
     <string name="platform_youtube">YouTube</string>
-    <string name="platform_youtube_hint">Paste a public video, Shorts or youtu.be link. For restricted videos, use YouTube to view them or save your own uploads.</string>
+    <string name="platform_youtube_hint">Public videos and Shorts. NewPipe gets one attempt if the primary extractor cannot find a usable format.</string>
     <string name="platform_tiktok">TikTok</string>
     <string name="platform_tiktok_hint">Supports public posts and vm.tiktok.com or vt.tiktok.com share links.</string>
     <string name="platform_instagram">Instagram</string>
@@ -347,10 +347,10 @@
     <string name="platform_streamable">Streamable</string>
     <string name="platform_linkedin">LinkedIn</string>
     <string name="platform_archive">Internet Archive</string>
-    <string name="yt_tools">YouTube sign-in and saving</string>
+    <string name="yt_tools">YouTube extraction and saving</string>
     <string name="yt_help_action">Options</string>
     <string name="yt_signin">Sign in on YouTube</string>
-    <string name="yt_session_note">Sign in and verify on the official site. FramePick cannot read your account, password or cookies. Public retries stay signed out.</string>
+    <string name="yt_session_note">Public videos use guest access. If yt-dlp cannot resolve a format, FramePick tries NewPipe once. Sign-in requests, human verification and access restrictions stop extraction. Website sessions stay in your browser.</string>
     <string name="yt_original">View video on YouTube</string>
     <string name="yt_my_uploads">Save your own uploads</string>
     <string name="yt_export_help">In YouTube Studio, open Content, find your video and choose Download or Save to device under More. Return here to copy the saved video into the selected FramePick folder.</string>
@@ -379,4 +379,8 @@
     <string name="logs_clear">Clear logs</string>
     <string name="logs_confirm">Clear all diagnostic logs? Your download history and saved files will remain.</string>
     <string name="log_fallback">Skipped %1$d unavailable formats. Checking alternatives.</string>
+    <string name="yt_alternate">Resolving with NewPipe</string>
+    <string name="yt_alternate_done">Resolved with NewPipe</string>
+    <string name="yt_secondary">The secondary extractor could not start on this device. Please copy the download logs.</string>
+    <string name="log_switch">yt-dlp found no usable format. Switched to NewPipe.</string>
 </resources>

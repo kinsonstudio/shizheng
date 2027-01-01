@@ -30,12 +30,20 @@ python3 tools/prepare_runtime.py --abis arm64-v8a armeabi-v7a x86_64
 - [平台解析器清单](https://github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md) 供参考。目录用于匹配链接和查看使用方式，实际能力以具体分享页返回内容为准。
 - 素材制作记录在 [docs/ASSETS.md](ASSETS.md)。
 
+## 备用解析组件
+
+安装包包含独立命令行程序 `assets/engine/newpipe.jar`，运行时不从网络下载可执行代码。普通构建不需要重新编译这个组件。程序源码、依赖源码、许可证和重建步骤见 [PublicResolver](../tools/public-resolver/)。发布前可使用 JDK 17、Android SDK 37.0、Python 3.11、FFmpeg 和 ffprobe 执行以下检查。
+
+```sh
+python3.11 -IBS tools/public-resolver/build.py --verify
+```
+
 ## 发布应用内更新
 
 从 2.2.1 起，应用仅访问 [官网更新清单](https://kinsonstudio.xyz/shizheng/update.json) 和同目录版本化的 APK。GitHub Releases 保留同步副本，供旧版和手动下载使用。
 
 1. 同时递增 `app/build.gradle` 里的 `versionName` 和 `versionCode`。在 `web/release-notes.md` 中按简体中文、繁體中文、English 三段填写更新记录。
-2. 执行单元测试并构建 Release。用与上一版本相同的证书签名，妥善保管私钥。2.2.1 沿用历史调试证书以便覆盖安装。
+2. 执行单元测试并构建 Release。用与上一版本相同的证书签名，妥善保管私钥。2.3.0 沿用历史调试证书以便覆盖安装。
 3. 用 Python 3.11 及以上版本运行以下命令。输出目录需要为空。脚本通过 Android SDK 核对包名、版本、架构和签名，再生成下载页、静态资源、安装包和 `update.json`。
 
 ```sh

@@ -4,8 +4,8 @@
 
 <h1 align="center">拾幀</h1>
 <p align="center">貼上一段分享文字，將影片與抖音圖文儲存到手機。</p>
-<p align="center"><a href="https://kinsonstudio.xyz/shizheng/"><strong>官網下載頁</strong></a> &nbsp; · &nbsp; <a href="https://kinsonstudio.xyz/shizheng/shizheng-v2.2.2-arm64-v8a.apk"><strong>下載 2.2.2 APK</strong></a> &nbsp; · &nbsp; <a href="https://github.com/kinsonstudio/shizheng/releases/download/v2.2.2/shizheng-v2.2.2-arm64-v8a.apk"><strong>GitHub 備用下載</strong></a> &nbsp; · &nbsp; <a href="https://github.com/kinsonstudio/shizheng/releases"><strong>版本記錄</strong></a> &nbsp; · &nbsp; <a href="https://github.com/kinsonstudio/shizheng/issues"><strong>問題回報</strong></a></p>
-<p align="center"><code>v2.2.2</code> &nbsp; <code>Android 10+</code> &nbsp; <code>arm64-v8a</code> &nbsp; <code>Kotlin · Jetpack Compose</code></p>
+<p align="center"><a href="https://kinsonstudio.xyz/shizheng/"><strong>官網下載頁</strong></a> &nbsp; · &nbsp; <a href="https://kinsonstudio.xyz/shizheng/shizheng-v2.3.0-arm64-v8a.apk"><strong>下載 2.3.0 APK</strong></a> &nbsp; · &nbsp; <a href="https://github.com/kinsonstudio/shizheng/releases/download/v2.3.0/shizheng-v2.3.0-arm64-v8a.apk"><strong>GitHub 備用下載</strong></a> &nbsp; · &nbsp; <a href="https://github.com/kinsonstudio/shizheng/releases"><strong>版本記錄</strong></a> &nbsp; · &nbsp; <a href="https://github.com/kinsonstudio/shizheng/issues"><strong>問題回報</strong></a></p>
+<p align="center"><code>v2.3.0</code> &nbsp; <code>Android 10+</code> &nbsp; <code>arm64-v8a</code> &nbsp; <code>Kotlin · Jetpack Compose</code></p>
 
 ## 從連結到相簿
 
@@ -22,8 +22,8 @@
 
 ## YouTube 與下載記錄檔
 
-- 支援單則影片、Shorts 和 youtu.be。一般影片連結只保留影片 ID。首選公開媒體串流無法使用時會嘗試其他格式，遇到真人驗證、登入、年齡或存取限制時停止。
-- 開啟 **設定 → YouTube 登入與儲存**，也可點失敗工作的 **處理**。在官方頁面登入並查看原影片。請依 [YouTube 官方說明](https://support.google.com/youtube/answer/56100?hl=zh-Hant) 下載自己上傳的影片，然後選擇 **匯入已下載的影片**。支援 MP4 及 WebM。
+- 支援單支影片、Shorts 和 youtu.be。拾幀先以訪客身分執行 yt-dlp。解析失敗或找不到公開格式時，自動切換至內建的 [NewPipeExtractor 0.27.3](https://github.com/TeamNewPipe/NewPipeExtractor/tree/v0.27.3) 再解析一次。不需另外安裝。遇到登入、真人驗證、流量限制或存取限制時停止。
+- 開啟 **設定 → YouTube 解析與儲存**，也可點失敗工作的 **處理**。在官方頁面登入並查看原影片。請依 [YouTube 官方說明](https://support.google.com/youtube/answer/56100?hl=zh-Hant) 下載自己上傳的影片，然後選擇 **匯入已下載的影片**。支援 MP4 及 WebM。
 - 帳號由瀏覽器或 YouTube 管理。拾幀不讀取密碼、Cookie 或登入權杖。登入不會自動授權公開解析，重試仍可能遭拒。
 - **設定 → 下載記錄檔** 可篩選失敗或 YouTube 事件、複製及清除。只保留最近 120 筆，不含標題、連結、檔案路徑、帳號或伺服器原文。關閉歷程記錄時會清除舊記錄，之後只保留在記憶體。
 

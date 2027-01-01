@@ -36,7 +36,7 @@ data class ResultFile(
 
 /** Install read-only, APK-bundled components into the app's private data directory. */
 internal object NativeRuntime {
-    private val modules = listOf("bridge.py", "pages.py", "clean.py", "repair.py", "album.py", "ytdlp.whl", "ejs.whl")
+    private val modules = listOf("bridge.py", "pages.py", "clean.py", "repair.py", "album.py", "ytdlp.whl", "ejs.whl", "newpipe.jar")
 
     @Suppress("DEPRECATION")
     @Synchronized
@@ -57,8 +57,10 @@ internal object NativeRuntime {
             for (name in modules) {
                 context.assets.open("engine/$name").use { input ->
                     val target = File(fresh, name)
-                    target.outputStream().use { input.copyTo(it) }
-                    target.setReadOnly()
+                    target.outputStream().use { out ->
+                        check(target.setReadOnly())
+                        input.copyTo(out)
+                    }
                 }
             }
             File(fresh, "ready").writeText(build)
@@ -168,7 +170,24 @@ internal object Engine {
             if(boxes=="[]") throw TransferError("scan_empty")
             return@withContext execute(context,task,directory,runtime,false,boxes,onUpdate)?.copy(outcome=tr(R.string.cleaned))
         }
-        val result=execute(context,task,directory,runtime,inspect,task.regions,onUpdate) ?: return@withContext null
+        val result = YouTubeFallback.resolve(
+            current = { if (inspect) task.copy(stage=Stage.RESOLVE) else Store.get(task.id) },
+            primary = { execute(context,task,directory,runtime,inspect,task.regions,onUpdate) },
+            secondary = { url, primaryError ->
+                if (!inspect) {
+                    val changed = Store.update(task.id) {
+                        it.copy(stage=Stage.ALTERNATE, rate=0, error=primaryError)
+                    }
+                    if (changed?.stage != Stage.ALTERNATE) throw TransferError("interrupted")
+                    onUpdate(changed)
+                }
+                val info = YouTubeFallback.lookup(context,task,runtime,url,inspect)
+                val clean = File(directory, "alternate")
+                if (!clean.mkdir()) throw TransferError("storage")
+                execute(context,task.copy(source=url),clean,runtime,inspect,"",onUpdate,info)
+                    ?.copy(outcome=tr(R.string.yt_alternate_done))
+            }
+        ) ?: return@withContext null
         if(task.localEdit) return@withContext result.copy(outcome=if(task.method=="trim") tr(R.string.cropped) else tr(R.string.filled))
         if(result.photos.isNotEmpty()) return@withContext processPhotos(result,task,onUpdate)
         if(task.key !in setOf("douyin","tiktok","kuaishou","kwai")) return@withContext result
@@ -248,7 +267,8 @@ internal object Engine {
     }
 
     private suspend fun execute(context: Context, task: Task, directory:File, runtime: File,
-                                inspect:Boolean, regions:String, onUpdate:(Task)->Unit):ResultFile?=coroutineScope {
+                                inspect:Boolean, regions:String, onUpdate:(Task)->Unit,
+                                alternate: JSONObject? = null):ResultFile?=coroutineScope {
         val process = try { NativeRuntime.launch(context, runtime, directory) } catch (_: Exception) {
             throw TransferError("runtime")
         }
@@ -265,6 +285,7 @@ internal object Engine {
                     .put("quality", task.quality.pixels).put("inspect", inspect)
                     .put("localRepair", task.key == "douyin" && !task.localEdit)
                 if (regions.isNotBlank()) job.put("regions", org.json.JSONArray(regions)).put("method",task.method)
+                if (alternate != null) job.put("publicFormats",alternate)
                 writer.write(job.toString())
                 writer.newLine()
             }
@@ -280,9 +301,9 @@ internal object Engine {
                                     Diagnostics.record(it, skipped=obj.optInt("count").coerceIn(1,5))
                                 }
                             }
-                            "resolving" -> change { it.copy(stage=Stage.RESOLVE) }
+                            "resolving" -> if (alternate == null) change { it.copy(stage=Stage.RESOLVE) }
                             "meta" -> change {
-                                it.copy(title=obj.optString("title").take(120), total=obj.optLong("total"),
+                                it.copy(title=obj.optString("title").take(120), error="", total=obj.optLong("total"),
                                     height=obj.optInt("height"), count=obj.optInt("count"),stage=Stage.TRANSFER)
                             }
                             "progress" -> change {

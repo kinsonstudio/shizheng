@@ -325,7 +325,7 @@ class MainActivity : ComponentActivity() {
                                 "youtube", "youtubeTask" -> YouTubeSheet(
                                     task?.takeIf { sheet == "youtubeTask" && it.youtubeHelp },
                                     ::youtubePage, ::pickDownload, ::retryPublic
-                                ) { sheet="taskLogs" }
+                                ) { sheet=if (sheet == "youtubeTask") "taskLogs" else "logs" }
                                 "all" -> Directory {selected=it; sheet="platform"}
                                 "platform" -> selected?.let { platform ->
                                     SheetBody(platform.title) {

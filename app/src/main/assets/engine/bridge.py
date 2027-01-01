@@ -480,6 +480,54 @@ def get_attached(s):
     return s.get('disposition', {}).get('attached_pic', 0) == 1
 
 
+def public_youtube_formats(url, info):
+    """Convert only public, direct NewPipe media. Never accept headers or downloader options."""
+    found = re.fullmatch(r'https://www\.youtube\.com/watch\?v=([A-Za-z0-9_-]{11})', url)
+    if not found or not isinstance(info, dict) or info.get('id') != found[1]:
+        raise Stop('yt_format')
+    candidates = info.get('formats')
+    if not isinstance(candidates, list) or not 1 <= len(candidates) <= 96:
+        raise Stop('yt_format')
+    formats = []
+    seen = set()
+    for f in candidates:
+        if not isinstance(f, dict) or any(f.get(k) for k in ('has_drm', 'hls_aes', 'drm', 'is_live')):
+            raise Stop('restricted')
+        link = f.get('url')
+        if not isinstance(link, str) or not re.fullmatch(
+                r'https://[a-zA-Z0-9.-]+\.googlevideo\.com/videoplayback\?[^#\\\s\x00-\x1f\x7f]{1,8100}', link):
+            raise Stop('private_net')
+        if link in seen:
+            continue
+        seen.add(link)
+        kind, ext = f.get('kind'), f.get('ext')
+        item = dict(format_id=f'np-{len(formats)}', url=link, protocol='https', ext=ext)
+        codec = str(f.get('codec') or '').split(',')[0].strip()
+        if not re.fullmatch('[a-zA-Z0-9._-]{1,64}', codec):
+            codec = ''
+        if kind == 'audio' and ext in ('m4a', 'webm'):
+            item.update(vcodec='none', acodec=codec or ('opus' if ext == 'webm' else 'mp4a.40.2'))
+            if type(f.get('bitrate')) is int and 0 < f['bitrate'] < 10_000_000:
+                item['abr'] = f['bitrate']/1000
+        elif kind in ('video', 'muxed') and ext in ('mp4', 'webm'):
+            if type(f.get('height')) is not int or not 1 <= f['height'] <= 16384:
+                continue
+            audio = 'none' if kind == 'video' else ('opus' if ext == 'webm' else 'mp4a.40.2')
+            item.update(height=f['height'], acodec=audio, vcodec=codec or ('vp9' if ext == 'webm' else 'avc1'))
+            if type(f.get('width')) is int and 0 < f['width'] <= 16384:
+                item['width'] = f['width']
+        else:
+            continue
+        formats.append(item)
+    if not any(f['vcodec'] == 'none' for f in formats):
+        formats = [f for f in formats if f['acodec'] != 'none']
+    if not any(f['vcodec'] != 'none' for f in formats):
+        raise Stop('yt_format')
+    title = clean_title(str(info.get('title') or 'YouTube')[:240])
+    return dict(id=found[1], title=title, extractor='youtube', extractor_key='Youtube', formats=formats)
+
+
+
 def run(job):
     global PROBE_ONLY
     PROBE_ONLY = bool(job.get('inspect'))
@@ -508,11 +556,18 @@ def run(job):
     if site == 'youtube':
         # Limit retry cost on a mobile connection. yt-dlp handles transient transport errors.
         opts.update(socket_timeout=12, retries=1, concurrent_fragment_downloads=2)
+    if 'publicFormats' in job:
+        # Never silently publish a video-only fallback if the audio request failed.
+        opts['format'] = '/'.join(part for part in opts['format'].split('/') if not part.startswith('bv[') and part != 'bv')
     with PublicDL(opts) as ydl:
         public = None
         resolved = url
         direct = urlsplit(url).path.lower().rpartition('.')[2] in MEDIA_TYPES
-        if direct:
+        if 'publicFormats' in job:
+            if site != 'youtube':
+                raise Stop('unsupported')
+            public = public_youtube_formats(url, job['publicFormats'])
+        elif direct:
             if marked_url(url):
                 raise Stop('watermark')
             name = unquote(urlsplit(url).path.rsplit('/', 1)[-1]).rsplit('.', 1)[0]
@@ -572,7 +627,7 @@ def run(job):
 if __name__ == '__main__':
     try:
         guard_hosts()
-        run(json.loads(sys.stdin.readline(40000)))
+        run(json.loads(sys.stdin.readline(2 * MIB)))
     except Stop as ex:
         emit('error', reason=str(ex))
         sys.exit(2)

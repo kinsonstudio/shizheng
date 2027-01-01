@@ -40,7 +40,7 @@ data class Options(
     val solidControls: Boolean = false
 )
 enum class Stage(private val titleId: Int) {
-    WAIT(R.string.queued), PREPARE(R.string.preparing), RESOLVE(R.string.resolving), TRANSFER(R.string.transferring), REPAIR(R.string.processing),
+    WAIT(R.string.queued), PREPARE(R.string.preparing), RESOLVE(R.string.resolving), ALTERNATE(R.string.yt_alternate), TRANSFER(R.string.transferring), REPAIR(R.string.processing),
     MERGE(R.string.merging), VALIDATE(R.string.verifying), SCAN(R.string.scanning), PUBLISH(R.string.saving),
     SAVED(R.string.saved), REVIEW(R.string.needs_selection), FAILED(R.string.failed), CANCELED(R.string.canceled);
     val title get() = tr(titleId)
@@ -160,6 +160,7 @@ fun reason(reason: String, platform: String = "") = when (reason) {
     "yt_unavailable" -> tr(R.string.yt_unavailable)
     "yt_format" -> tr(R.string.yt_format)
     "yt_runtime" -> tr(R.string.yt_runtime)
+    "yt_secondary" -> tr(R.string.yt_secondary)
     "import_invalid" -> tr(R.string.import_invalid)
     "restricted" -> tr(R.string.err_restricted)
     "expired" -> tr(R.string.err_expired)

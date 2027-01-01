@@ -50,7 +50,7 @@
     <string name="cancel_download">取消下载</string>
     <string name="about">关于拾帧</string>
     <string name="about_privacy">公开链接在本机解析。登录由浏览器或 YouTube 管理，拾帧不读取账号凭据。开启历史记录会在本机保留任务和诊断日志，日志不含标题或链接。</string>
-    <string name="credits">使用 AndroidLiquidGlass、ML Kit 中文识别、yt-dlp 2026.12.12、yt-dlp-ejs、Python、QuickJS 与 FFmpeg。图标选自 Simple Icons，各商标归原权利人所有。</string>
+    <string name="credits">使用 AndroidLiquidGlass、ML Kit 中文识别、NewPipeExtractor 0.27.3 (GPLv3+), yt-dlp 2026.12.12、yt-dlp-ejs、Python、QuickJS 与 FFmpeg。图标选自 Simple Icons，各商标归原权利人所有。</string>
     <string name="check_updates">检查更新</string>
     <string name="project_home">GitHub 项目主页</string>
     <string name="help_title">如何保存作品</string>
@@ -312,7 +312,7 @@
     <string name="platform_weishi">微视</string>
     <string name="platform_netease">网易视频</string>
     <string name="platform_youtube">YouTube</string>
-    <string name="platform_youtube_hint">支持单条公开作品、Shorts 和 youtu.be 链接。需要登录或验证时，可在官方页面查看或保存自己的上传。</string>
+    <string name="platform_youtube_hint">支持公开单条视频和 Shorts。主解析器找不到可用格式时，自动用 NewPipe 再试一次。</string>
     <string name="platform_tiktok">TikTok</string>
     <string name="platform_tiktok_hint">支持公开作品与 vm.tiktok.com、vt.tiktok.com 分享链接。</string>
     <string name="platform_instagram">Instagram</string>
@@ -347,10 +347,10 @@
     <string name="platform_streamable">Streamable</string>
     <string name="platform_linkedin">LinkedIn</string>
     <string name="platform_archive">Internet Archive</string>
-    <string name="yt_tools">YouTube 登录与保存</string>
+    <string name="yt_tools">YouTube 解析与保存</string>
     <string name="yt_help_action">处理</string>
     <string name="yt_signin">登录 YouTube 官方网站</string>
-    <string name="yt_session_note">登录和验证在官方页面完成。拾帧不读取账号、密码或 Cookie，公开解析不会继承登录状态。</string>
+    <string name="yt_session_note">公开视频默认免登录。先用 yt-dlp 解析，格式缺失或解析出错时自动切到 NewPipe。遇到登录、真人验证或访问限制会停止。官方网页登录状态不会传给拾帧。</string>
     <string name="yt_original">在 YouTube 查看原视频</string>
     <string name="yt_my_uploads">保存自己上传的视频</string>
     <string name="yt_export_help">在 YouTube 工作室的「内容」里找到自己的视频，点「更多」并选择下载或保存到设备。返回这里可选择已下载的文件，复制到拾帧的保存目录。</string>
@@ -379,4 +379,8 @@
     <string name="logs_clear">清空日志</string>
     <string name="logs_confirm">将清空全部诊断日志。下载记录和已保存文件会保留。</string>
     <string name="log_fallback">已跳过 %1$d 个不可用的媒体格式，正在检查其他格式。</string>
+    <string name="yt_alternate">正在用 NewPipe 解析</string>
+    <string name="yt_alternate_done">已通过 NewPipe 解析</string>
+    <string name="yt_secondary">此设备无法启动备用解析器。请复制下载日志反馈。</string>
+    <string name="log_switch">yt-dlp 未找到可用格式，已切换到 NewPipe。</string>
 </resources>

@@ -1,0 +1,46 @@
+{
+  "NewPipeExtractor-v0.27.3.jar": {
+    "sha256": "a54fe763311aa9d11fe4d8c62542f2a68c4f12bc1dd7e159f3116c327bd85add",
+    "sourceSha256": "c730ba8d58f6a7b8be36610ebdc10ade83ddeb2305841de8a7f941c9994c1557",
+    "url": "https://jitpack.io/com/github/teamnewpipe/NewPipeExtractor/v0.27.3/NewPipeExtractor-v0.27.3.jar"
+  },
+  "jsoup-1.24.1.jar": {
+    "sha256": "fabbb4aaf7fb5340aed0613826ecd110427999d765d8e0367cedde2950d7097c",
+    "sourceSha256": "c3fb396a945371e62dd3749e18e8cf235532353d5c98ff67681914a36a61e92e",
+    "url": "https://repo.maven.apache.org/maven2/org/jsoup/jsoup/1.24.1/jsoup-1.24.1.jar"
+  },
+  "jsr305-3.0.2.jar": {
+    "sha256": "766ad2a0783f2687962c8ad74ceecc38a28b9f72a2d085ee438b7813e928d0c7",
+    "sourceSha256": "1c9e85e272d0708c6a591dc74828c71603053b48cc75ae83cce56912a2aa063b",
+    "url": "https://repo.maven.apache.org/maven2/com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.jar"
+  },
+  "kotlin-stdlib-2.5.0.jar": {
+    "sha256": "6163cdd7e635d01bf9f0329f9b4e7f67bb46454497c235e82d129fee470183a7",
+    "sourceSha256": "8e6c2a82c7f257186b72a5272d8ecd288008cdb97e86e51592b7b2bc0648464a",
+    "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.5.0/kotlin-stdlib-2.5.0.jar"
+  },
+  "nanojson-e9d656ddb49a412a5a0a5d5ef20ca7ef09549996.jar": {
+    "sha256": "d495881a322b3c72e5d43284afd7d7021520028ca8b7c6ba861e3fd8d90614d5",
+    "sourceSha256": "a4ac5f0d7163220039527b45cc846df44e66a3293ac10af85a2d35b204a8e82d",
+    "url": "https://jitpack.io/com/github/TeamNewPipe/nanojson/e9d656ddb49a412a5a0a5d5ef20ca7ef09549996/nanojson-e9d656ddb49a412a5a0a5d5ef20ca7ef09549996.jar"
+  },
+  "protobuf-javalite-4.37.1.jar": {
+    "sha256": "3c65d95b0bcf5691778d92ab677a3aed9cece567cd32674dd1d1e13c11fa53cc",
+    "sourceSha256": "45959b85d2ee299a10162752eda61e96aa4531010ac5707ae5e0b10b6177bb86",
+    "url": "https://repo.maven.apache.org/maven2/com/google/protobuf/protobuf-javalite/4.37.1/protobuf-javalite-4.37.1.jar"
+  },
+  "r8.jar": {
+    "sha256": "1b6a1ae2e088c7821256c71e1e5df7b0d0b1e4ed397bede779bfe116754895ac",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/r8/9.6.3/r8-9.6.3.jar"
+  },
+  "rhino-1.8.1.jar": {
+    "sha256": "98a06d42bdd69da15bf9c2a7812b4cfe648ca9e64fe8baaeb502a32b0ed2c8ac",
+    "sourceSha256": "2303a0e5aa222faae0b95865c25442da89ec14c0fc81ac1608f2a6095e3d2459",
+    "url": "https://repo.maven.apache.org/maven2/org/mozilla/rhino/1.8.1/rhino-1.8.1.jar"
+  },
+  "rhino-engine-1.8.1.jar": {
+    "sha256": "ff38ad60aa32a23942f60242a433a2583a5407841745510754a43e0e61dd95cf",
+    "sourceSha256": "c3316bdfd713c92d2688ea921b5cc7568a5a879ecd395847559407862fce5089",
+    "url": "https://repo.maven.apache.org/maven2/org/mozilla/rhino-engine/1.8.1/rhino-engine-1.8.1.jar"
+  }
+}

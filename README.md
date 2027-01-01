@@ -4,8 +4,8 @@
 
 <h1 align="center">拾帧</h1>
 <p align="center">粘贴一段分享文案，把视频和抖音图集保存到手机。</p>
-<p align="center"><a href="https://kinsonstudio.xyz/shizheng/"><strong>官网下载页</strong></a> &nbsp; · &nbsp; <a href="https://kinsonstudio.xyz/shizheng/shizheng-v2.2.2-arm64-v8a.apk"><strong>下载 2.2.2 APK</strong></a> &nbsp; · &nbsp; <a href="https://github.com/kinsonstudio/shizheng/releases/download/v2.2.2/shizheng-v2.2.2-arm64-v8a.apk"><strong>GitHub 备用下载</strong></a> &nbsp; · &nbsp; <a href="https://github.com/kinsonstudio/shizheng/releases"><strong>版本记录</strong></a> &nbsp; · &nbsp; <a href="https://github.com/kinsonstudio/shizheng/issues"><strong>问题反馈</strong></a></p>
-<p align="center"><code>v2.2.2</code> &nbsp; <code>Android 10+</code> &nbsp; <code>arm64-v8a</code> &nbsp; <code>Kotlin · Jetpack Compose</code></p>
+<p align="center"><a href="https://kinsonstudio.xyz/shizheng/"><strong>官网下载页</strong></a> &nbsp; · &nbsp; <a href="https://kinsonstudio.xyz/shizheng/shizheng-v2.3.0-arm64-v8a.apk"><strong>下载 2.3.0 APK</strong></a> &nbsp; · &nbsp; <a href="https://github.com/kinsonstudio/shizheng/releases/download/v2.3.0/shizheng-v2.3.0-arm64-v8a.apk"><strong>GitHub 备用下载</strong></a> &nbsp; · &nbsp; <a href="https://github.com/kinsonstudio/shizheng/releases"><strong>版本记录</strong></a> &nbsp; · &nbsp; <a href="https://github.com/kinsonstudio/shizheng/issues"><strong>问题反馈</strong></a></p>
+<p align="center"><code>v2.3.0</code> &nbsp; <code>Android 10+</code> &nbsp; <code>arm64-v8a</code> &nbsp; <code>Kotlin · Jetpack Compose</code></p>
 
 ## 从链接到相册
 
@@ -22,8 +22,8 @@
 
 ## YouTube 与下载日志
 
-- 支持单条视频、Shorts 和 youtu.be。对常见链接只保留视频 ID，首选公开媒体流不可用时尝试其他格式。遇到真人验证、登录、年龄或访问限制会停止。
-- 打开 **设置 → YouTube 登录与保存**，也可点失败任务的 **处理**。在 YouTube 官方页面登录并查看原视频。要保存自己上传的作品，按 [YouTube 官方说明](https://support.google.com/youtube/answer/56100?hl=zh-Hans) 下载后，选择 **导入已下载的视频**。支持 MP4 和 WebM。
+- 支持单条视频、Shorts 和 youtu.be。拾帧先以游客方式运行 yt-dlp。解析失败或找不到公开格式时，自动切换到内置的 [NewPipeExtractor 0.27.3](https://github.com/TeamNewPipe/NewPipeExtractor/tree/v0.27.3) 再解析一次。无需额外安装。遇到登录、真人验证、限流或访问限制时停止。
+- 打开 **设置 → YouTube 解析与保存**，也可点失败任务的 **处理**。在 YouTube 官方页面登录并查看原视频。要保存自己上传的作品，按 [YouTube 官方说明](https://support.google.com/youtube/answer/56100?hl=zh-Hans) 下载后，选择 **导入已下载的视频**。支持 MP4 和 WebM。
 - 浏览器或 YouTube 应用管理账号。拾帧不会读取密码、Cookie 或登录令牌。登录不会自动授权公开解析，重试仍可能被拒绝。
 - **设置 → 下载日志** 可筛选失败或 YouTube 事件、复制当前结果和清空日志。只保留最近 120 条，不含视频标题、链接、文件路径、账号或服务端原文。关闭历史记录会清空旧日志，之后只在内存里保留。
 
